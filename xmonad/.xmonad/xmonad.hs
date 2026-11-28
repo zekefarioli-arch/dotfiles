@@ -154,7 +154,7 @@ hideDrop = do
 -- ==========================================================================
 
 myLayout = avoidStruts $ ModifiedLayout WebAppCrop $
-    F1Layout ||| tiled ||| Mirror tiled ||| noBorders Full ||| Grid ||| threeCol
+    tiled ||| F1Layout ||| Mirror tiled ||| noBorders Full ||| Grid ||| threeCol
   where
     tiled    = Tall 1 (3/100) (1/2)
     threeCol = ThreeColMid 1 (3/100) (1/2)

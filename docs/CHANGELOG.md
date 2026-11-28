@@ -5,6 +5,7 @@ to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
 ## 2026-11-28
+- Tall is the default layout now (it was F1Layout, which is second; Super+Space cycles to it): one window fills the screen and two sit in two full-height columns. Super+Shift+Space resets to Tall. Needs `xmonad --restart`.
 - Moving the pointer with the keyboard's mouse keys shows a pink crosshair across all monitors, with an empty square around the pointer, that follows it and fades out when it stops (`kbd-mouse-watch` + `monitor-flash --follow`). Needs `xinput` (apt). Only the NEO ERGO's mouse device triggers it, not the trackball.
 - ibus's panel left about 30 stuck "English (UK)" popups on the screen; restarted ibus to clear them (the tray icon stays).
 - Super+z shows where the mouse is: a pink target (a ring closing in on the pointer and a thin cross through it, edge to edge) (`find-pointer`, runs `monitor-flash --find`). Needs `xmonad --restart`.
