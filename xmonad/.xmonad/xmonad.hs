@@ -360,13 +360,13 @@ builtinActions =
       ]
     | (n, ws) <- zip (map show [1 :: Int ..]) myWorkspaces ]
     ++
-    [ Action "Monitors" "focus-previous-monitor" "Focus the previous monitor" ["M-S-,"] prevScreen
-    , Action "Monitors" "focus-next-monitor" "Focus the next monitor" ["M-S-."] nextScreen
-    , Action "Monitors" "move-to-previous-monitor" "Move the window to the previous monitor" ["M-C-,"] (shiftPrevScreen >> prevScreen)
-    , Action "Monitors" "move-to-next-monitor" "Move the window to the next monitor" ["M-C-."] (shiftNextScreen >> nextScreen)
+    [ Action "Monitors" "focus-previous-monitor" "Focus the previous monitor" ["M-S-,"] (prevScreen >> landOnMonitor)
+    , Action "Monitors" "focus-next-monitor" "Focus the next monitor" ["M-S-."] (nextScreen >> landOnMonitor)
+    , Action "Monitors" "move-to-previous-monitor" "Move the window to the previous monitor" ["M-C-,"] (shiftPrevScreen >> prevScreen >> landOnMonitor)
+    , Action "Monitors" "move-to-next-monitor" "Move the window to the next monitor" ["M-C-."] (shiftNextScreen >> nextScreen >> landOnMonitor)
     ]
     ++ concat
-    [ [ Action "Monitors" ("focus-monitor-" ++ show (i + 1)) ("Focus monitor " ++ show (i + 1)) [] (onScreen i W.view)
+    [ [ Action "Monitors" ("focus-monitor-" ++ show (i + 1)) ("Focus monitor " ++ show (i + 1)) [] (onScreen i W.view >> landOnMonitor)
       , Action "Monitors" ("move-to-monitor-" ++ show (i + 1)) ("Move the window to monitor " ++ show (i + 1)) ["M-S-" ++ [k]] (onScreen i W.shift)
       ]
     | (i, k) <- zip [0 ..] "wer" ]
@@ -398,6 +398,29 @@ builtinActions =
     , Action "Media" "brightness-down" "Brightness -5% with on-screen indicator" ["<XF86MonBrightnessDown>"] (spawn "~/.local/bin/osd-brightness down")
     ]
   where
+    -- Where the focus lands after a monitor change: the pointer jumps to the centre of the
+    -- focused window (of the monitor if it is empty), so focus-follows-mouse cannot pull the focus
+    -- back to the old monitor, and monitor-flash frames the monitor for an instant. Not
+    -- XMonad.Actions.UpdatePointer: it leaves the pointer alone in some cases and the jump was not
+    -- seen on screen; this one always warps.
+    landOnMonitor = do
+        (px, py) <- warpToFocus
+        Rectangle x y w h <- gets (screenRect . W.screenDetail . W.current . windowset)
+        safeSpawn "monitor-flash" (map show [x, y, fromIntegral w, fromIntegral h, px, py])
+    warpToFocus = withDisplay $ \dpy -> do
+        ws <- gets windowset
+        root <- asks theRoot
+        Rectangle x y w h <- case W.peek ws of
+            Nothing  -> return (screenRect (W.screenDetail (W.current ws)))
+            Just win -> do
+                wa <- io (getWindowAttributes dpy win)
+                return (Rectangle (fromIntegral (wa_x wa)) (fromIntegral (wa_y wa))
+                                  (fromIntegral (wa_width wa)) (fromIntegral (wa_height wa)))
+        let px = x + fromIntegral (w `div` 2)
+            py = y + fromIntegral (h `div` 2)
+        io $ warpPointer dpy none root 0 0 0 0 px py
+        io $ sync dpy False
+        return (px, py)
     onScreen i f = screenWorkspace (S i) >>= flip whenJust (windows . f)
 
 -- Custom actions added by the user (shortcut editor or by hand), read from

@@ -73,6 +73,8 @@ xmonad starts the bars itself. At startup and whenever a monitor is connected or
 
 Each bar reads its own screen's text, which xmonad publishes in the `_XMONAD_LOG_N` root property. It shows the focused-monitor block (hidden with a single monitor), the workspaces, the layout, the focused window and an orange badge while the dropdown terminal covers the screen. `Super + B`, `Super + Ctrl + B` and `Super + Shift + B` hide the main bar, the secondary bar and all bars.
 
+`Super + S` (also `Super + Shift + .`) moves the focus to the next monitor and `Super + Shift + ,` to the previous one, wrapping around. The new monitor gets a pink frame for a fraction of a second (`monitor-flash`) and the pointer goes into its focused window. `Super + Ctrl + 1…9` shows workspace N on the focused monitor, like `Super + 1…9`.
+
 I have only tested the hot-plugging with simulated monitors so far, so my next step is to confirm it with a real external monitor.
 
 ## Calendar

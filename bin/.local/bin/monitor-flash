@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Flash a pink frame around one monitor for an instant, so you can see where the focus went.
+
+  monitor-flash X Y WIDTH HEIGHT [PX PY]   the monitor's rectangle and where the pointer now is
+                                           (screen coordinates; default: the monitor's centre)
+
+xmonad runs this after every action that changes the focused monitor (Super+s and its siblings).
+It is one override-redirect window the size of the monitor: transparent inside, a frame at the
+edge and a ring that closes in on the pointer, both fading out, and the mouse and keyboard go straight through it (empty input shape), so
+it can never take a click or the focus. Needs a compositor for the transparency (picom); without
+one the window would be an opaque pink box, so it exits at once if there is none.
+Colour, thickness and length are the constants below. picom has a rule for its class
+(`monitor-flash`) so the frame is not rounded or animated.
+"""
+import math
+import sys
+import warnings
+
+sys.dont_write_bytecode = True
+# set_wmclass is deprecated in GTK 3 but it is the only way to give an override-redirect window a
+# class picom can match; keep the terminal quiet when xmonad runs this.
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+
+COLOR = (0xF5 / 255, 0xC2 / 255, 0xE7 / 255)  # Catppuccin Mocha pink
+THICKNESS = 6  # px
+HOLD_MS = 120  # fully visible
+FADE_MS = 220  # then fades out
+STEP_MS = 16   # about 60 frames a second
+RING_FROM = 105  # px: radius of the ring when it appears, it shrinks to RING_TO on the pointer
+RING_TO = 33
+RING_WIDTH = 5
+
+
+def parse_geometry(args):
+    """['0', '0', '1920', '1080'] -> (0, 0, 1920, 1080, 960, 540): the monitor and the pointer.
+
+    A pointer position (two more integers) is optional and defaults to the monitor's centre;
+    ValueError if the arguments are not four or six integers or the monitor is empty.
+    """
+    if len(args) not in (4, 6):
+        raise ValueError("expected X Y WIDTH HEIGHT [PX PY]")
+    x, y, w, h, *p = (int(a) for a in args)
+    if w <= 0 or h <= 0:
+        raise ValueError("width and height must be positive")
+    px, py = p if p else (x + w // 2, y + h // 2)
+    return x, y, w, h, px, py
+
+
+def alpha_at(ms):
+    """Opacity of the frame `ms` milliseconds after it appeared: 1 while held, then a linear fade."""
+    if ms <= HOLD_MS:
+        return 1.0
+    return max(0.0, 1.0 - (ms - HOLD_MS) / FADE_MS)
+
+
+def main(argv):
+    try:
+        x, y, w, h, px, py = parse_geometry(argv)
+    except ValueError as e:
+        print(f"monitor-flash: {e}", file=sys.stderr)
+        return 2
+
+    import cairo
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import GLib, Gtk
+
+    win = Gtk.Window(type=Gtk.WindowType.POPUP)  # POPUP = override-redirect: xmonad never sees it
+    win.set_decorated(False)
+    win.set_app_paintable(True)
+    win.set_accept_focus(False)
+    win.set_wmclass("monitor-flash", "monitor-flash")
+    visual = win.get_screen().get_rgba_visual()
+    if visual is None or not win.get_screen().is_composited():
+        return 1
+    win.set_visual(visual)
+    win.move(x, y)
+    win.resize(w, h)
+
+    state = {"ms": 0}
+
+    def draw(widget, cr):
+        cr.set_operator(cairo.OPERATOR_SOURCE)
+        cr.set_source_rgba(0, 0, 0, 0)
+        cr.paint()
+        cr.set_source_rgba(*COLOR, alpha_at(state["ms"]))
+        # A stroked rectangle inset by half the line width puts the whole frame inside the window.
+        cr.set_line_width(THICKNESS)
+        cr.rectangle(THICKNESS / 2, THICKNESS / 2, w - THICKNESS, h - THICKNESS)
+        cr.stroke()
+        # The ring closes in on the pointer, so the eye is led to where it landed.
+        progress = min(1.0, state["ms"] / (HOLD_MS + FADE_MS))
+        cr.set_line_width(RING_WIDTH)
+        cr.arc(px - x, py - y, RING_FROM + (RING_TO - RING_FROM) * progress, 0, 2 * math.pi)
+        cr.stroke()
+        return False
+
+    def tick():
+        state["ms"] += STEP_MS
+        if state["ms"] >= HOLD_MS + FADE_MS:
+            Gtk.main_quit()
+            return False
+        win.queue_draw()
+        return True
+
+    def on_realize(widget):
+        # Empty input region: every click and key goes to the window below.
+        widget.get_window().input_shape_combine_region(cairo.Region(), 0, 0)
+
+    win.connect("draw", draw)
+    win.connect("realize", on_realize)
+    win.show_all()
+    GLib.timeout_add(STEP_MS, tick)
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
