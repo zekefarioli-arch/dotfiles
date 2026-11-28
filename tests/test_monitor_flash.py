@@ -54,6 +54,11 @@ class Fade(unittest.TestCase):
         self.assertEqual(mf.alpha_at(mf.HOLD_MS + mf.FADE_MS), 0.0)
         self.assertEqual(mf.alpha_at(10_000), 0.0)
 
+    def test_find_mode_holds_and_fades_on_its_own_times(self):
+        self.assertEqual(mf.alpha_at(mf.FIND_HOLD_MS, mf.FIND_HOLD_MS, mf.FIND_FADE_MS), 1.0)
+        self.assertAlmostEqual(mf.alpha_at(mf.FIND_HOLD_MS + mf.FIND_FADE_MS / 2, mf.FIND_HOLD_MS, mf.FIND_FADE_MS), 0.5)
+        self.assertEqual(mf.alpha_at(mf.FIND_HOLD_MS + mf.FIND_FADE_MS, mf.FIND_HOLD_MS, mf.FIND_FADE_MS), 0.0)
+
     def test_halfway(self):
         self.assertAlmostEqual(mf.alpha_at(mf.HOLD_MS + mf.FADE_MS / 2), 0.5)
 
@@ -61,6 +66,15 @@ class Fade(unittest.TestCase):
 class Cli(unittest.TestCase):
     def test_bad_arguments_exit_2_without_touching_the_screen(self):
         self.assertEqual(mf.main(["1", "2"]), 2)
+        self.assertEqual(mf.main(["--find", "1", "2"]), 2)
+
+
+class FollowAlpha(unittest.TestCase):
+    def test_visible_while_moving_then_fades_out(self):
+        self.assertEqual(mf.follow_alpha(0), 1.0)
+        self.assertEqual(mf.follow_alpha(mf.FOLLOW_IDLE_MS), 1.0)
+        self.assertLess(mf.follow_alpha(mf.FOLLOW_IDLE_MS + mf.FOLLOW_FADE_MS // 2), 1.0)
+        self.assertEqual(mf.follow_alpha(mf.FOLLOW_IDLE_MS + mf.FOLLOW_FADE_MS), 0.0)
 
 
 if __name__ == "__main__":

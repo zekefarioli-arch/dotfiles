@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """Flash a pink frame around one monitor for an instant, so you can see where the focus went.
 
-  monitor-flash X Y WIDTH HEIGHT [PX PY]   the monitor's rectangle and where the pointer now is
+  monitor-flash [--find] X Y WIDTH HEIGHT [PX PY]   the monitor's rectangle and where the pointer now is
                                            (screen coordinates; default: the monitor's centre)
+  monitor-flash --follow                   a ring that sticks to the pointer and fades out once it stays still
 
 xmonad runs this after every action that changes the focused monitor (Super+s and its siblings).
 It is one override-redirect window the size of the monitor: transparent inside, a frame at the
 edge and a ring that closes in on the pointer, both fading out, and the mouse and keyboard go straight through it (empty input shape), so
 it can never take a click or the focus. Needs a compositor for the transparency (picom); without
 one the window would be an opaque pink box, so it exits at once if there is none.
+--find is for "where is my mouse?": no frame, a target instead: a ring closing in on the pointer
+and a thin horizontal and vertical line through it, edge to edge, all fading out.
+--follow is for kbd-mouse-watch (the pointer moved with the keyboard's mouse keys): a crosshair, a
+horizontal and a vertical line across all the monitors, as in PowerToys' Mouse Crosshairs, with a small
+empty square where they would meet so the pointer stays clear. They are four thin windows that are only moved to the pointer every FOLLOW_STEP_MS (never redrawn), so they keep up
+however fast the pointer goes; after FOLLOW_IDLE_MS without movement they fade and it exits.
 Colour, thickness and length are the constants below. picom has a rule for its class
 (`monitor-flash`) so the frame is not rounded or animated.
 """
@@ -29,6 +36,17 @@ STEP_MS = 16   # about 60 frames a second
 RING_FROM = 105  # px: radius of the ring when it appears, it shrinks to RING_TO on the pointer
 RING_TO = 33
 RING_WIDTH = 5
+FIND_RING_FROM = 120  # --find: about the same ring as the monitor change, just a little wider and held longer
+CROSS_WIDTH = 2  # --find: the lines of the target, edge to edge through the pointer
+CROSS_GAP = 26  # px left free around the pointer so it stays visible
+FIND_HOLD_MS = 250
+FIND_FADE_MS = 450
+FOLLOW_LINE = 2  # --follow: thickness of the two lines through the pointer, in px
+FOLLOW_GAP = 14  # --follow: the lines stop this far from the pointer, leaving an empty square around it
+FOLLOW_OPACITY = 0.85  # --follow: a little see-through so the text under the line can be read
+FOLLOW_STEP_MS = 8  # looks at the pointer about 120 times a second
+FOLLOW_IDLE_MS = 400  # still this long, then it fades
+FOLLOW_FADE_MS = 300
 
 
 def parse_geometry(args):
@@ -46,14 +64,94 @@ def parse_geometry(args):
     return x, y, w, h, px, py
 
 
-def alpha_at(ms):
-    """Opacity of the frame `ms` milliseconds after it appeared: 1 while held, then a linear fade."""
-    if ms <= HOLD_MS:
+def alpha_at(ms, hold=HOLD_MS, fade=FADE_MS):
+    """Opacity `ms` milliseconds after it appeared: 1 while held, then a linear fade."""
+    if ms <= hold:
         return 1.0
-    return max(0.0, 1.0 - (ms - HOLD_MS) / FADE_MS)
+    return max(0.0, 1.0 - (ms - hold) / fade)
+
+
+def follow_alpha(idle_ms):
+    """Opacity of the --follow ring after the pointer has been still for `idle_ms`."""
+    return alpha_at(idle_ms, FOLLOW_IDLE_MS, FOLLOW_FADE_MS)
+
+
+def follow():
+    import cairo
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import GLib, Gtk
+
+    def line(width, height):
+        win = Gtk.Window(type=Gtk.WindowType.POPUP)
+        win.set_decorated(False)
+        win.set_app_paintable(True)
+        win.set_accept_focus(False)
+        win.set_wmclass("monitor-flash", "monitor-flash")
+        win.set_visual(win.get_screen().get_rgba_visual())
+        win.resize(width, height)
+
+        def draw(widget, cr):  # a solid bar, painted once: moving and fading never redraw it
+            cr.set_operator(cairo.OPERATOR_SOURCE)
+            cr.set_source_rgba(*COLOR, 1.0)
+            cr.paint()
+            return False
+
+        win.connect("draw", draw)
+        win.connect("realize", lambda w: w.get_window().input_shape_combine_region(cairo.Region(), 0, 0))
+        return win
+
+    probe = Gtk.Window(type=Gtk.WindowType.POPUP)
+    screen = probe.get_screen()
+    if screen.get_rgba_visual() is None or not screen.is_composited():
+        return 1
+    sw, sh = screen.get_width(), screen.get_height()  # all monitors together, origin 0,0
+    # Four arms around an empty square at the pointer. Each is as long as the whole screen and is only
+    # moved (its far end hangs off the screen), so the arms never need resizing or redrawing.
+    arms = [line(sw, FOLLOW_LINE), line(sw, FOLLOW_LINE), line(FOLLOW_LINE, sh), line(FOLLOW_LINE, sh)]
+    pointer = probe.get_display().get_default_seat().get_pointer()
+    state = {"pos": None, "idle": 0, "alpha": 1.0}
+
+    def place(px, py):
+        left, right, up, down = arms
+        mid_x, mid_y = px - FOLLOW_LINE // 2, py - FOLLOW_LINE // 2
+        left.move(px - FOLLOW_GAP - sw, mid_y)
+        right.move(px + FOLLOW_GAP, mid_y)
+        up.move(mid_x, py - FOLLOW_GAP - sh)
+        down.move(mid_x, py + FOLLOW_GAP)
+
+    def tick():
+        _, px, py = pointer.get_position()
+        if (px, py) != state["pos"]:
+            state["pos"], state["idle"] = (px, py), 0
+            place(px, py)
+        else:
+            state["idle"] += FOLLOW_STEP_MS
+        alpha = follow_alpha(state["idle"])
+        if alpha <= 0:
+            Gtk.main_quit()
+            return False
+        if alpha != state["alpha"]:
+            state["alpha"] = alpha
+            for win in arms:
+                win.set_opacity(alpha * FOLLOW_OPACITY)
+        return True
+
+    _, px, py = pointer.get_position()
+    place(px, py)
+    for win in arms:
+        win.set_opacity(FOLLOW_OPACITY)
+        win.show_all()
+    GLib.timeout_add(FOLLOW_STEP_MS, tick)
+    Gtk.main()
+    return 0
 
 
 def main(argv):
+    if "--follow" in argv:
+        return follow()
+    find = "--find" in argv
+    argv = [a for a in argv if a != "--find"]
     try:
         x, y, w, h, px, py = parse_geometry(argv)
     except ValueError as e:
@@ -78,26 +176,43 @@ def main(argv):
     win.resize(w, h)
 
     state = {"ms": 0}
+    hold, fade = (FIND_HOLD_MS, FIND_FADE_MS) if find else (HOLD_MS, FADE_MS)
+    ring_from = FIND_RING_FROM if find else RING_FROM
 
     def draw(widget, cr):
         cr.set_operator(cairo.OPERATOR_SOURCE)
         cr.set_source_rgba(0, 0, 0, 0)
         cr.paint()
-        cr.set_source_rgba(*COLOR, alpha_at(state["ms"]))
+        cr.set_source_rgba(*COLOR, alpha_at(state["ms"], hold, fade))
+        if find:
+            draw_cross(cr)
+        else:
+            draw_frame(cr)
+        # The ring closes in on the pointer, so the eye is led to where it landed.
+        progress = min(1.0, state["ms"] / (hold + fade))
+        cr.set_line_width(RING_WIDTH)
+        cr.arc(px - x, py - y, ring_from + (RING_TO - ring_from) * progress, 0, 2 * math.pi)
+        cr.stroke()
+        return False
+
+    def draw_cross(cr):
+        cx, cy = px - x, py - y
+        cr.set_line_width(CROSS_WIDTH)
+        for x0, y0, x1, y1 in ((0, cy, cx - CROSS_GAP, cy), (cx + CROSS_GAP, cy, w, cy),
+                               (cx, 0, cx, cy - CROSS_GAP), (cx, cy + CROSS_GAP, cx, h)):
+            cr.move_to(x0, y0)
+            cr.line_to(x1, y1)
+        cr.stroke()
+
+    def draw_frame(cr):
         # A stroked rectangle inset by half the line width puts the whole frame inside the window.
         cr.set_line_width(THICKNESS)
         cr.rectangle(THICKNESS / 2, THICKNESS / 2, w - THICKNESS, h - THICKNESS)
         cr.stroke()
-        # The ring closes in on the pointer, so the eye is led to where it landed.
-        progress = min(1.0, state["ms"] / (HOLD_MS + FADE_MS))
-        cr.set_line_width(RING_WIDTH)
-        cr.arc(px - x, py - y, RING_FROM + (RING_TO - RING_FROM) * progress, 0, 2 * math.pi)
-        cr.stroke()
-        return False
 
     def tick():
         state["ms"] += STEP_MS
-        if state["ms"] >= HOLD_MS + FADE_MS:
+        if state["ms"] >= hold + fade:
             Gtk.main_quit()
             return False
         win.queue_draw()

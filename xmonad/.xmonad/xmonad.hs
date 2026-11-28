@@ -362,6 +362,7 @@ builtinActions =
     ++
     [ Action "Monitors" "focus-previous-monitor" "Focus the previous monitor" ["M-S-,"] (prevScreen >> landOnMonitor)
     , Action "Monitors" "focus-next-monitor" "Focus the next monitor" ["M-S-."] (nextScreen >> landOnMonitor)
+    , Action "Monitors" "find-pointer" "Show where the mouse pointer is (a pink target closes in on it)" ["M-z"] findPointer
     , Action "Monitors" "move-to-previous-monitor" "Move the window to the previous monitor" ["M-C-,"] (shiftPrevScreen >> prevScreen >> landOnMonitor)
     , Action "Monitors" "move-to-next-monitor" "Move the window to the next monitor" ["M-C-."] (shiftNextScreen >> nextScreen >> landOnMonitor)
     ]
@@ -407,6 +408,15 @@ builtinActions =
         (px, py) <- warpToFocus
         Rectangle x y w h <- gets (screenRect . W.screenDetail . W.current . windowset)
         safeSpawn "monitor-flash" (map show [x, y, fromIntegral w, fromIntegral h, px, py])
+    -- Where is the mouse? Ask the X server and ring it on the monitor that holds it.
+    findPointer = withDisplay $ \dpy -> do
+        root <- asks theRoot
+        (_, _, _, rx, ry, _, _, _) <- io (queryPointer dpy root)
+        ws <- gets windowset
+        let rects = map (screenRect . W.screenDetail) (W.current ws : W.visible ws)
+            (px, py) = (fromIntegral rx, fromIntegral ry)
+        forM_ (take 1 (filter (pointWithin px py) rects)) $ \(Rectangle x y w h) ->
+            safeSpawn "monitor-flash" ("--find" : map show [x, y, fromIntegral w, fromIntegral h, px, py])
     warpToFocus = withDisplay $ \dpy -> do
         ws <- gets windowset
         root <- asks theRoot

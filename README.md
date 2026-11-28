@@ -73,7 +73,9 @@ xmonad starts the bars itself. At startup and whenever a monitor is connected or
 
 Each bar reads its own screen's text, which xmonad publishes in the `_XMONAD_LOG_N` root property. It shows the focused-monitor block (hidden with a single monitor), the workspaces, the layout, the focused window and an orange badge while the dropdown terminal covers the screen. `Super + B`, `Super + Ctrl + B` and `Super + Shift + B` hide the main bar, the secondary bar and all bars.
 
-`Super + S` (also `Super + Shift + .`) moves the focus to the next monitor and `Super + Shift + ,` to the previous one, wrapping around. The new monitor gets a pink frame for a fraction of a second (`monitor-flash`) and the pointer goes into its focused window. `Super + Ctrl + 1…9` shows workspace N on the focused monitor, like `Super + 1…9`.
+`Super + S` (also `Super + Shift + .`) moves the focus to the next monitor and `Super + Shift + ,` to the previous one, wrapping around. The new monitor gets a pink frame for a fraction of a second (`monitor-flash`) and the pointer goes into its focused window. `Super + Z` finds the mouse: a pink target (ring and cross lines) closes in on the pointer. `Super + Ctrl + 1…9` shows workspace N on the focused monitor, like `Super + 1…9`.
+
+Moving the mouse pointer with the keyboard's own mouse keys (the NEO ERGO's mouse device) shows a pink crosshair across all monitors, with a small empty square at the pointer, that follows it and fades out when it stops. `kbd-mouse-watch` does it (started by `autostart.sh` when `xinput` is installed; it needs the keyboard's device name, see the script) and the drawing is `monitor-flash --follow`. The trackball does not trigger it.
 
 I have only tested the hot-plugging with simulated monitors so far, so my next step is to confirm it with a real external monitor.
 

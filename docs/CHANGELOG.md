@@ -5,6 +5,9 @@ to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
 ## 2026-11-28
+- Moving the pointer with the keyboard's mouse keys shows a pink crosshair across all monitors, with an empty square around the pointer, that follows it and fades out when it stops (`kbd-mouse-watch` + `monitor-flash --follow`). Needs `xinput` (apt). Only the NEO ERGO's mouse device triggers it, not the trackball.
+- ibus's panel left about 30 stuck "English (UK)" popups on the screen; restarted ibus to clear them (the tray icon stays).
+- Super+z shows where the mouse is: a pink target (a ring closing in on the pointer and a thin cross through it, edge to edge) (`find-pointer`, runs `monitor-flash --find`). Needs `xmonad --restart`.
 - Changing the focused monitor (Super+s, Super+Shift+, and ., the focus-monitor-N and move-to-monitor actions) now frames the new monitor in pink for a fraction of a second (`monitor-flash`, GTK window that lets clicks through, needs picom) and puts the pointer in the centre of the focused window and a ring closes in on it with the frame, so focus-follows-mouse cannot pull the focus back. Needs `xmonad --restart`; not seen on screen yet.
 - Super+s also focuses the next monitor (second shortcut of `focus-next-monitor`; it already cycled 1 -> 2 -> 3 -> 1 with Super+Shift+.).
 - picom: windows glide (0.2 s) when their position or size changes, so a workspace moved to another monitor slides; it also animates tiling reflow. One rule at the end of `rules` in picom.conf; delete it to turn it off.

@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Show a pink crosshair when the mouse pointer is moved with the keyboard's mouse keys.
+
+  kbd-mouse-watch [DEVICE NAME]    default: "NEO Studio NEO ERGO WIRED Mouse"
+
+My keyboard has keys that move the pointer and click. Its firmware shows them to the computer as a
+separate mouse (the NEO ERGO's own "Mouse" device), so X knows which device each movement came from.
+This stays running (autostart.sh starts it), reads the raw motion events with `xinput test-xi2 --root`
+and, when that device moves the pointer, starts `monitor-flash --follow`: a crosshair across the
+screen that sticks to the pointer while the keys move it and fades out when it stops. The lines follow the pointer themselves, so
+this program only has to say "the keys are moving it now"; it starts one only if none is running.
+The trackball and any other mouse never trigger it.
+
+Why xinput and not /dev/input: reading event nodes needs the `input` group, xinput needs nothing.
+Why not python-xlib or python-evdev: not installed; xinput is one small package with no dependencies.
+"""
+import re
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+
+DEVICE = "NEO Studio NEO ERGO WIRED Mouse"
+DEVICE_LINE = re.compile(r"^\s*device:\s*\d+\s*\((\d+)\)")
+
+
+class RawMotionParser:
+    """Reads `xinput test-xi2` lines and says which device (source id) each RawMotion came from."""
+
+    def __init__(self):
+        self.in_motion = False
+
+    def feed(self, line):
+        """The source device id when this line completes a RawMotion header, else None."""
+        if line.startswith("EVENT type"):
+            self.in_motion = "(RawMotion)" in line
+            return None
+        m = DEVICE_LINE.match(line)
+        if m and self.in_motion:
+            self.in_motion = False
+            return int(m.group(1))
+        return None
+
+
+def device_id(name):
+    out = subprocess.run(["xinput", "list", "--id-only", name], capture_output=True, text=True)
+    return int(out.stdout.split()[0]) if out.returncode == 0 and out.stdout.split() else None
+
+
+def main(argv):
+    name = argv[1] if len(argv) > 1 else DEVICE
+    dev = device_id(name)
+    if dev is None:
+        print(f"kbd-mouse-watch: no input device called {name!r} (see `xinput list`)", file=sys.stderr)
+        return 1
+    proc = subprocess.Popen(["xinput", "test-xi2", "--root"], stdout=subprocess.PIPE, text=True, errors="replace")
+    parser, ring = RawMotionParser(), None
+    for line in proc.stdout:
+        if parser.feed(line) == dev and (ring is None or ring.poll() is not None):
+            ring = subprocess.Popen(["monitor-flash", "--follow"])
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

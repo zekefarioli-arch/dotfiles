@@ -46,6 +46,8 @@ blueman-applet &
 pasystray &
 copyq --start-server &
 kdeconnectd &        # phone integration (KDE Connect daemon only)
+# Pink target when the keyboard's mouse keys move the pointer; needs `xinput` (apt) and the NEO ERGO keyboard.
+pkill -f '^python3 .*/kbd-mouse-watch'; command -v xinput >/dev/null && kbd-mouse-watch &
 dunst &
 # Sunshine (game stream host) on machines that have it. Its unit is WantedBy graphical-session.target,
 # which xmonad under LightDM never reaches, so it is started here instead of enabled.
