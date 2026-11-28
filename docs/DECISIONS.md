@@ -6,6 +6,17 @@ was considered, why. Small choices inside a file are explained in a comment
 next to the code instead; this file is for choices that shape the system.
 If a decision is reversed, add a new entry and mark the old one "Replaced".
 
+## 2026-11-28 · Showing a monitor change: a frame flash plus the pointer, not a dim or a bar flash
+Decided: after an action that changes the focused monitor, xmonad moves the pointer into the focused window
+(`warpPointer` to the centre of the focused window, always; `XMonad.Actions.UpdatePointer` was tried first and
+nothing moved on screen) and runs `monitor-flash`, a click-through GTK window that draws a
+pink frame around that monitor for about 0.3 s. Considered: flashing Polybar's border (too thin to notice);
+`inactive-dim` on the unfocused monitor (permanent, changes the colour of what is read there); moving the
+pointer with xdotool (breaks the no simulated input rule; `updatePointer` is xmonad itself). Why the pointer
+too: with focus-follows-mouse the pointer decides which monitor is focused, so it was the cause of "the
+workspace opened on the other monitor"; `focusFollowsMouse = False` stays an option. Also: picom animates all
+geometry changes (0.2 s) because it cannot tell a monitor change from a tiling reflow.
+
 ## 2026-10-29 · A short STATE.md, and a `pc-admin` folder instead of working from ~
 Decided: STATE.md keeps only what is true now (machine, desktop, apps, known issues) plus pointers;
 the plan (ROADMAP.md) and the long to-do list (PENDING.md) are read on demand. Sessions for fixing the
@@ -754,3 +765,22 @@ entries; the rest stands.
 - Decided: `chromium-update` takes the Chromium project's snapshot closest to, and not newer than, the commit of the current Stable release (chromiumdash gives the position); same timer, AppArmor profile and launcher.
 - Why: Chrome for Testing is Chrome-branded (Chrome logo, tray icon, name) and I wanted real Chromium, a lighter and less Google-flavoured browser.
 - Cost: snapshots are not signed as a release and are a few commits off Stable; no Sync, no Google API keys. Profile moved to ~/.config/chromium (logins redone).
+
+## 2026-11-26: kitty and Ghostty from Ubuntu's apt, configured like Alacritty
+- Decided: install `kitty` (0.45) and `ghostty` (1.3) with `apt --no-install-recommends` (5 packages, about 60 MB) and keep their configs as the dotfiles packages `kitty` and `ghostty`, with the same Catppuccin Mocha, pink accent, font, padding and opacity as `alacritty.toml`. Alacritty stays the default terminal; the new ones are for trying.
+- Why: both are in Ubuntu 26.04's universe repos, so they update with the system and need no extra source. I wanted to compare terminals (search, images, how Claude Code's Shift+Enter and image paste behave) without leaving Alacritty.
+- Considered: Ghostty from its snap, a Flatpak, a third-party .deb or a build from source (all against the no-snap and light-system rules, and unnecessary with a package in the repo); `theme = catppuccin-mocha` in Ghostty (its accent is rosewater, not pink, so the colours are written out).
+- Cost: nothing launches them yet (no rofi entry or dropdown); not tried on screen. Undo: `stow -D -t ~ kitty ghostty` and `apt remove kitty ghostty`.
+
+## 2026-11-26: WezTerm from the nightly .deb, not the stable release, apt repo or Flatpak
+- Decided: install `wezterm-nightly.Ubuntu26.04.deb` from the project's GitHub `nightly` release (sha256 from the file next to it) and reuse the `wezterm` dotfiles package, now with the pink cursor and selection and the same Shift/Ctrl+Enter keys as `alacritty.toml`.
+- Why: the last stable release is from 2024-02-03 and the project only ships nightlies since; the nightly has a build made for Ubuntu 26.04, one package and no new dependencies.
+- Considered: the 2024 stable .deb (nearly three years old, built for older Ubuntu), the AppImage (needs FUSE, slower to start, nothing integrates it), Flatpak (a runtime, against the light-system rule), a build from source (heavy for a terminal I am only trying).
+- Cost: updates are manual, like Sunshine and ONLYOFFICE (`gh release download nightly -R wezterm/wezterm -p 'wezterm-nightly.Ubuntu26.04.deb'`, check the sha256, `apt install` it). Nightlies move every day, so a bad build is possible; the previous one is not kept. Undo: `sudo apt remove wezterm-nightly`.
+
+## 2026-11-26: Orca installed to try, with the way out written first
+- Decided: install Orca (stablyai/orca v1.4.278, the amd64 `.deb`) and keep `scripts/uninstall-orca.sh` next to it. It runs several Claude Code agents in parallel, each in its own git worktree. This is a trial; I keep it only if it earns its 729 MB.
+- Checked before installing: the sha512 matched the project's `latest-linux.yml`; the `postinst` only links `/usr/bin/orca-ide` and sets the setuid bit on Chromium's `chrome-sandbox`; a simulated install brought two packages (`orca-ide`, `at-spi2-core`). A snapshot of `~/.config`, `~/.cache`, `~/.local/share`, the dot-files of `~` and the package list was taken first, so what Orca adds later can be told from what was already there.
+- Considered: not installing it and opening several sessions with `claude-new` in separate worktrees (lighter, no new app); the AppImage (287 MB, needs FUSE, nothing integrates it). I installed it anyway because I wanted to see it.
+- Concerns I accepted: 729 MB for one app (against the light-system rule); it depends on `xdotool`, `xvfb` and AT-SPI, which suggests it can drive windows and keys, and my own rule says never to simulate input in the live X session, so the first runs should be watched; updates are manual and there is no apt repo; the project is five months old and fast-moving (140k stars, a release a day).
+- Undo: `scripts/uninstall-orca.sh` for a dry run, then `--yes` (packages) and `--data` (its user data). It removes only `orca-ide` and `at-spi2-core`, and stops if apt wants to remove anything else. The git worktrees Orca makes inside my repos are removed by hand with `git worktree remove` and `git worktree prune`.

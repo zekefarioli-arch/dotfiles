@@ -6,7 +6,7 @@ every session; keep it short and true, and update it in the same commit as
 the change it describes. History goes in CHANGELOG.md, reasons in
 DECISIONS.md.
 
-_Last updated: 2026-11-12_
+_Last updated: 2026-11-28_
 
 ## Machine
 - Ryzen 9 desktop (the 1 TB NVMe, Crucial P310, moved here from the ThinkPad X13 on 2026-10-17; it was the laptop's disk since
@@ -34,6 +34,7 @@ _Last updated: 2026-11-12_
 - MCP (2026-10-18): the code index `appia` (formerly `ia01`; repo code-index-mcp, folder 01_appia) is registered as `appia` in Claude Code (user scope) and in `agy`; `~/.local/bin/appia-mcp` starts its Podman container for the folder you are in (read-only, no network, your own uid through `--userns=keep-id`; `bin/check-container` in the repo verifies it; one data volume per project, `appia-<folder>-<hash>`; the old `ia01-*` volumes and the `ia01:dev` image are unused and can be removed). Parses Python, Rust, JS/TS(X), Java, Elixir, Go, Bash and Erlang. Since 2026-10-20, in `~`, `/` and any folder that is not a git repository it starts no container and answers MCP with no tools and an `instructions` text ("appia is not active here, and why"), so Claude knows at once instead of seeing a failed server.
 
 ## Desktop
+- Monitor focus (2026-11-28): Super+s / Super+Shift+, and . cycle the focused monitor; after each change `monitor-flash` frames it in pink for ~0.3 s and the pointer moves into the focused window (xmonad's `landOnMonitor`). Super+Ctrl+1..9 is a second shortcut for workspace N. picom animates every window's geometry change for 0.2 s (last rule in picom.conf). All written and compiled, not tried on screen yet.
 - xmonad: action catalog in xmonad.hs, shortcuts in ~/.xmonad/keys.conf,
   custom actions in ~/.xmonad/actions.conf. `keys-editor` edits them and
   `keybinds` (Super+F1 or Super+/) lists them.
@@ -42,6 +43,9 @@ _Last updated: 2026-11-12_
 - picom (glx, vsync): rounded windows (14 px), blur and slide animation for the dropdown terminal.
 - Dropdown terminal: alacritty (class dropterm) with tmux session `drop`,
   toggled by Super+Ctrl+T; it hides before rofi, Super+Enter and Super+E.
+- WezTerm (2026-11-26): the nightly `.deb` for Ubuntu 26.04 from github.com/wezterm/wezterm/releases (the last stable release is from February 2024; sha256 checked; no apt repo, so updates are a new download by hand; one package, no new dependencies). Config in the existing dotfiles package `wezterm` (Catppuccin Mocha with the pink cursor and selection, Shift/Ctrl+Enter CSI u keys); `~/.config/wezterm/local.lua` (not in the repo) sets the font size 10.5. It registers itself as an `x-terminal-emulator` alternative; the link still points to terminator. Not tried on screen yet.
+- Orca (2026-11-26), github.com/stablyai/orca (MIT): a desktop app that runs Claude Code and other agents side by side, each in its own git worktree. The `.deb` v1.4.278 (sha512 checked against the project's `latest-linux.yml`; no apt repo, so updates are a new download by hand). It put in `/opt/Orca` (729 MB), the link `/usr/bin/orca-ide`, a desktop entry and icons, and brought one new package, `at-spi2-core`; its other dependencies (`xdotool`, `xclip`, `xvfb`, `python3-gi`) were here before and stay. No Orca data existed before the install; it appears on the first run (expected in `~/.config/Orca`), and it makes git worktrees inside the repos it is used on. Not run yet. It depends on `xdotool`, so check what it does in the live X session before trusting it there. Remove it with `scripts/uninstall-orca.sh` (dry run by default; `--yes`, and `--data` for its user data).
+- Other terminals (2026-11-26), to try beside Alacritty (still the default; nothing launches them yet): kitty 0.45 and Ghostty 1.3, both from Ubuntu's own repos (no snap, no Flatpak; installed with `--no-install-recommends`, 5 packages, about 60 MB). Dotfiles packages `kitty` and `ghostty`, with the same Catppuccin Mocha and pink accent, JetBrainsMono Nerd Font 10.5, beam cursor, no decorations, 0.95 opacity and the Shift/Ctrl+Enter CSI u bindings as `alacritty.toml`. A per-machine file is optional in both (`local.conf`, `local`). The configs parse without errors; not tried on screen yet, and no dropdown terminal for them.
 - Shutdown (2026-10-21): `system/etc/systemd/logind.conf.d/zz-inhibit-delay.conf` (installed in /etc/systemd/logind.conf.d) sets `InhibitDelayMaxSec=5`; with the CI VM running, shutdown from the login screen waited 30 s for libvirtd's inhibitor. Active from the next boot; the faster shutdown is not timed yet.
 - Lock: i3lock through `lock-screen`, by hand with Super+L only. There is no automatic
   lock any more (xss-lock was removed on 2026-10-07: it locked on every lid close).

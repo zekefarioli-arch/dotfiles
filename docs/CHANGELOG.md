@@ -4,6 +4,17 @@ What changed on the system, newest first, one line per change that matters
 to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
+## 2026-11-28
+- Changing the focused monitor (Super+s, Super+Shift+, and ., the focus-monitor-N and move-to-monitor actions) now frames the new monitor in pink for a fraction of a second (`monitor-flash`, GTK window that lets clicks through, needs picom) and puts the pointer in the centre of the focused window and a ring closes in on it with the frame, so focus-follows-mouse cannot pull the focus back. Needs `xmonad --restart`; not seen on screen yet.
+- Super+s also focuses the next monitor (second shortcut of `focus-next-monitor`; it already cycled 1 -> 2 -> 3 -> 1 with Super+Shift+.).
+- picom: windows glide (0.2 s) when their position or size changes, so a workspace moved to another monitor slides; it also animates tiling reflow. One rule at the end of `rules` in picom.conf; delete it to turn it off.
+- Super+Ctrl+1..9 also go to workspace N (second shortcut of `view-workspace-N` in keys.conf; same `greedyView`, so the workspace comes to the focused monitor and swaps with the other one if it was visible there). Needs `xmonad --restart`.
+
+## 2026-11-26
+- Orca (stablyai/orca v1.4.278, .deb, checksum checked) installed to try with Claude Code, with `scripts/uninstall-orca.sh` ready to remove it (dry run by default). Not run yet.
+- WezTerm installed (nightly .deb for Ubuntu 26.04, checksum checked) and its existing config matched to Alacritty: pink cursor and selection, the Shift/Ctrl+Enter keys, and a per-machine `local.lua` for the font size.
+- kitty and Ghostty installed from Ubuntu's repos (apt, no snap or Flatpak) with their own configs in the dotfiles (`kitty`, `ghostty` packages), in the same Catppuccin Mocha and pink look as Alacritty. Alacritty stays the default; nothing launches them yet.
+
 ## 2026-11-12
 - Android SDK and emulator from the command-line tools (no Android Studio) in ~/Android/Sdk, with a Pixel 8 / Android 17 virtual device `horarium-api37`, to build and see Horarium on this desktop.
 - Second Android virtual device `horarium-play` with Play Store and Google Maps (to test Horarium's "Find on a map" and sign in to Google), and the PC keyboard turned on in both emulators.
