@@ -5,6 +5,7 @@ to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
 ## 2026-11-28
+- New layout `Dev` (Super+D): the editor on top with 70% of the screen height and a terminal below with 30%; it is also second in the Super+Space cycle. Super+F and Super+Ctrl+F are now switches: they go full screen over the current layout and a second press returns to it (before, Super+F jumped to Full and the way back was cycling). Super+Ctrl+F also hides and shows the bar. From full screen, Super+Space (and Super+Ctrl+Tab) and Super+D leave it first and then change layout; Full is no longer in the Super+Space cycle, the switch is the way to it. Needs `xmonad --restart`.
 - Tall is the default layout now (it was F1Layout, which is second; Super+Space cycles to it): one window fills the screen and two sit in two full-height columns. Super+Shift+Space resets to Tall. Needs `xmonad --restart`.
 - Moving the pointer with the keyboard's mouse keys shows a pink crosshair across all monitors, with an empty square around the pointer, that follows it and fades out when it stops (`kbd-mouse-watch` + `monitor-flash --follow`). Needs `xinput` (apt). Only the NEO ERGO's mouse device triggers it, not the trackball.
 - ibus's panel left about 30 stuck "English (UK)" popups on the screen; restarted ibus to clear them (the tray icon stays).

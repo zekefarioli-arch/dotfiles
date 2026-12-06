@@ -790,3 +790,9 @@ entries; the rest stands.
 - Considered: `/dev/input/event5` through python-evdev (needs the `input` group and a new package; `zeke` is not in the group); python-xlib (not installed); a ring that closes in on the pointer (dropped: it did not follow the pointer while it moved); one full-screen window redrawn each step (heavier than moving small windows); two long lines without a gap (the pointer was hidden under the crossing).
 - Cost: one small package, `xinput`; a process that stays running; it only knows this keyboard by its device name (`DEVICE` in the script, or an argument).
 - Open: Super+Ctrl+N is still a second shortcut of Super+N (`greedyView`); the idea is to make it `view` instead (focus the monitor that shows the workspace, no swap). Not decided.
+
+## 2026-11-28: full screen as a switch (`toggleLayouts`) and a `Dev` layout
+- Decided: Super+F / Super+Ctrl+F toggle full screen over the current layout and a second press returns to it; `Full` leaves the Super+Space cycle. New layout `Dev` (Super+D): `Mirror (Tall ... 7/10)`, editor 70% on top and terminal 30% below. Layout-changing actions call `leaveFull` first.
+- Why: jumping to Full lost the previous layout, and the only way back was cycling. Tried on screen, works well.
+- Considered: keeping Full in the cycle with a separate toggle (two ways to the same state, and the layout name would not say whether the switch is on); a `Dev` built with a fixed-size window (breaks with different screens).
+- Cost: while the switch is on, `toggleLayouts` ignores layout messages, so every layout action must go through `leaveFull`.

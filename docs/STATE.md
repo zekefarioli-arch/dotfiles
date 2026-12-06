@@ -6,7 +6,7 @@ every session; keep it short and true, and update it in the same commit as
 the change it describes. History goes in CHANGELOG.md, reasons in
 DECISIONS.md.
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-12-06_
 
 ## Machine
 - Ryzen 9 desktop (the 1 TB NVMe, Crucial P310, moved here from the ThinkPad X13 on 2026-10-17; it was the laptop's disk since
@@ -35,6 +35,7 @@ _Last updated: 2026-11-28_
 
 ## Desktop
 - Monitor focus (2026-11-28): Super+s / Super+Shift+, and . cycle the focused monitor; after each change `monitor-flash` frames it in pink for ~0.3 s and the pointer moves into the focused window (xmonad's `landOnMonitor`). Super+z (`find-pointer`) rings the mouse pointer. Super+Ctrl+1..9 is a second shortcut for workspace N. picom animates every window's geometry change for 0.2 s (last rule in picom.conf). Written and compiled; the pointer part (Super+z, the crosshair below) is tried on screen, the monitor frame and Super+Ctrl+N not confirmed.
+- Layouts (2026-11-28, tried and working): Tall is the default; `Dev` (Super+D) is the editor on top at 70% and a terminal below at 30%, second in the Super+Space cycle. Super+F and Super+Ctrl+F are full screen switches (a second press returns to the layout you were in; Ctrl also hides/shows the bar) built with `toggleLayouts`; Full is not in the cycle.
 - Keyboard mouse keys (2026-11-28): `kbd-mouse-watch` (autostart.sh, only if `xinput` is installed; `xinput` installed by hand) reads raw motion events with `xinput test-xi2 --root` and, when the NEO ERGO keyboard's own "Mouse" device moves the pointer, runs `monitor-flash --follow`: a pink crosshair across all monitors (four arms, an empty 28 px square at the pointer) that follows the pointer and fades 0.4 s after it stops. The trackball never triggers it. Tried on screen and responsive; the look is still being tuned.
 - ibus (2026-11-28): its panel had piled up about 30 "English (UK)" popup windows at the top left (nobody closes them under xmonad). `ibus restart` cleared them; the systray icon stays on (`show-icon-on-systray true`). The popups can come back. `GTK_IM_MODULE=ibus` is still set; dropping ibus is an open option (one `gb` layout only).
 - xmonad: action catalog in xmonad.hs, shortcuts in ~/.xmonad/keys.conf,

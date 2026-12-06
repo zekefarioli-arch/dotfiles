@@ -37,6 +37,8 @@ import System.FilePath ((</>))
 import XMonad.Layout.Grid
 import XMonad.Layout.ThreeColumns
 import XMonad.Layout.NoBorders
+import XMonad.Layout.Renamed (renamed, Rename (Replace))
+import XMonad.Layout.ToggleLayouts (toggleLayouts, ToggleLayout (ToggleLayout))
 import XMonad.Layout.LayoutModifier (LayoutModifier (..), ModifiedLayout (..))
 import XMonad.Layout.Fullscreen (fullscreenSupport)
 
@@ -153,14 +155,28 @@ hideDrop = do
 -- LAYOUTS
 -- ==========================================================================
 
-myLayout = avoidStruts $ ModifiedLayout WebAppCrop $
-    tiled ||| F1Layout ||| Mirror tiled ||| noBorders Full ||| Grid ||| threeCol
+-- toggleLayouts puts a full screen layout over whichever one is active (Super+F) and gives it
+-- back untouched on the second press, so it works as a switch, not as one more layout to cycle to.
+-- While the switch is on, toggleLayouts hands every message to the full screen layout, which ignores
+-- the ones that change layout; so those actions switch it off first (leaveFull). Full is not in the
+-- list on purpose: the switch is the only way to it, so "Full" as the layout name means it is on.
+-- Dev: the master window (the editor) on top with 70% of the height and the rest (a terminal) in
+-- the bottom 30%. The master is the window that comes first: Super+Enter swaps it.
+myLayout = avoidStruts $ ModifiedLayout WebAppCrop $ toggleLayouts (noBorders Full) $
+    tiled ||| dev ||| F1Layout ||| Mirror tiled ||| Grid ||| threeCol
   where
     tiled    = Tall 1 (3/100) (1/2)
+    dev      = renamed [Replace "Dev"] $ Mirror (Tall 1 (3/100) (7/10))
     threeCol = ThreeColMid 1 (3/100) (1/2)
+
+leaveFull :: X ()
+leaveFull = do
+    l <- gets (description . W.layout . W.workspace . W.current . windowset)
+    when ("Full" `isInfixOf` l) (sendMessage ToggleLayout)
 
 layoutIcon :: String -> String
 layoutIcon l
+    | "Dev"      `isInfixOf` l = "\xF0169"
     | "Mirror"   `isInfixOf` l = "\xF1888"
     | "ThreeCol" `isInfixOf` l = "\xF056B"
     | "Tall"     `isInfixOf` l = "\xF0BCC"
@@ -343,10 +359,11 @@ builtinActions =
     , Action "Windows" "sink-window" "Put a floating window back into the layout" ["M-S-t"] (withFocused $ windows . W.sink)
     , Action "Windows" "refresh" "Resize windows to the current layout" ["M-n"] refresh
 
-    , Action "Layouts" "next-layout" "Next layout" ["M-<Space>", "M-C-<Tab>"] (sendMessage NextLayout)
+    , Action "Layouts" "next-layout" "Next layout" ["M-<Space>", "M-C-<Tab>"] (leaveFull >> sendMessage NextLayout)
     , Action "Layouts" "reset-layout" "Reset to the first layout" ["M-S-<Space>"] (asks (layoutHook . config) >>= setLayout)
-    , Action "Layouts" "full-layout" "Full screen layout" ["M-f"] (sendMessage (JumpToLayout "Full"))
-    , Action "Layouts" "full-layout-no-bar" "Full screen layout and hide the bar" ["M-C-f"] (sendMessage ToggleStruts >> sendMessage (JumpToLayout "Full"))
+    , Action "Layouts" "full-layout" "Toggle full screen (a second press goes back to the layout you were in)" ["M-f"] (sendMessage ToggleLayout)
+    , Action "Layouts" "full-layout-no-bar" "Toggle full screen and hide or show the bar with it" ["M-C-f"] (sendMessage ToggleStruts >> sendMessage ToggleLayout)
+    , Action "Layouts" "dev-layout" "Editor 70% on top, terminal 30% below" ["M-d"] (leaveFull >> sendMessage (JumpToLayout "Dev"))
     , Action "Layouts" "toggle-gaps" "Let windows cover the bar / leave room for it" [] (sendMessage ToggleStruts)
     , Action "Layouts" "shrink-master" "Shrink the master area" ["M-h"] (sendMessage Shrink)
     , Action "Layouts" "expand-master" "Expand the master area" [] (sendMessage Expand)
