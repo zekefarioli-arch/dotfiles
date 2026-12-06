@@ -796,3 +796,9 @@ entries; the rest stands.
 - Why: jumping to Full lost the previous layout, and the only way back was cycling. Tried on screen, works well.
 - Considered: keeping Full in the cycle with a separate toggle (two ways to the same state, and the layout name would not say whether the switch is on); a `Dev` built with a fixed-size window (breaks with different screens).
 - Cost: while the switch is on, `toggleLayouts` ignores layout messages, so every layout action must go through `leaveFull`.
+
+## 2026-12-06: context limits in tokens (100k / 150k), not percent of the window
+- Decided: `claude-pick` and `claude-statusline` warn at 100k tokens and suggest a handoff at 150k, and show the count next to the percent. Claude Code reports a 1M window for Sonnet 5.5 (`contextWindow` in `claude -p --output-format json`); the tools had assumed 200k.
+- Why: with a 1M window the old 35% / 50% would mean 350k / 500k, far too late: the context degrades long before it fills. A fresh `home` session already starts near 25k tokens.
+- Considered: keeping percent and lowering it to 10% / 15% (the same numbers on this model, wrong on any other window); disabling MCP servers and skills in `home` (measured: all MCP together are about 5k tokens, not worth it).
+- Cost: the limits are my guess of where quality drops; change `WARN_TOKENS` and `REFRESH_TOKENS` in both scripts if it feels wrong.
