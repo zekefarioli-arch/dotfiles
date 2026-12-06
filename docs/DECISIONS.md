@@ -802,3 +802,9 @@ entries; the rest stands.
 - Why: with a 1M window the old 35% / 50% would mean 350k / 500k, far too late: the context degrades long before it fills. A fresh `home` session already starts near 25k tokens.
 - Considered: keeping percent and lowering it to 10% / 15% (the same numbers on this model, wrong on any other window); disabling MCP servers and skills in `home` (measured: all MCP together are about 5k tokens, not worth it).
 - Cost: the limits are my guess of where quality drops; change `WARN_TOKENS` and `REFRESH_TOKENS` in both scripts if it feels wrong.
+
+## 2026-12-06: "Go to the running session" focuses the open window
+- Decided: `claude-pick` finds the window of the terminal attached to the folder's tmux session (tmux client pid, then its ancestors until one owns an X window) and activates it with `xdotool windowactivate`; without an attached window here it opens a new one as before.
+- Why: it opened a second window on the same conversation, which is not what "go to" means.
+- Considered: searching by window title (breaks when the program changes it); only a notification (does not take me there).
+- Cost: needs `xdotool` and a window manager that honours `_NET_ACTIVE_WINDOW`; not seen on screen yet. Focusing sends no keys or clicks.

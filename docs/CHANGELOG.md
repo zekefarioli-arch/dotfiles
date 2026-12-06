@@ -5,6 +5,7 @@ to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
 ## 2026-12-06
+- Win+A "Go to the running session" now brings forward the terminal window that already shows it (`xdotool windowactivate`) instead of opening a second window on the same tmux session; it opens a window only if none is attached here. Repo claude-tools.
 - Win+A: a new session or a handoff over a live one asks before ending it, and after a handoff the old session moves to `~/.claude/projects-archive/` and leaves the menu; archived sessions are deleted after 30 days (`claude-pick` does it at start). A session touched in the last 10 minutes is not archived.
 - Win+A (`claude-pick`) and the status line now judge the context in tokens on the real 1M window: yellow from 100k, "refresh?" from 150k, and each row shows the count (`16% 157k`). Before they assumed a 200k window, so the percentages were 5 times too high.
 - `docs/STATE.md` cut from 20 KB to 5 KB so Claude's sessions start with more free context (it is loaded into every session); the full text moved unchanged to `docs/STATE-DETAILS.md`, which is read only when needed. `~/CLAUDE.md` says so.
