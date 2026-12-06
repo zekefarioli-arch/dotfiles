@@ -59,7 +59,7 @@ if command -v gsettings >/dev/null; then
   gsettings set org.gnome.desktop.interface cursor-theme "catppuccin-$FLAVOR-$ACCENT-cursors"
   gsettings set org.gnome.desktop.interface cursor-size 24
   gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"
-  gsettings set org.gnome.desktop.interface font-name "Noto Sans 10"
+  gsettings set org.gnome.desktop.interface font-name "Inter 10"
   gsettings set org.gnome.desktop.interface monospace-font-name "JetBrainsMono Nerd Font 10"
 
   # Mousepad: Catppuccin Mocha editor colours (gtk package, gtksourceview-4

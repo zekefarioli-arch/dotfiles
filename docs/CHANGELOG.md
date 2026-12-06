@@ -4,6 +4,9 @@ What changed on the system, newest first, one line per change that matters
 to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
+## 2026-12-06
+- The GTK interface font is Inter 10 now (was Noto Sans 10): `gtk-3.0`, `gtk-4.0`, `.gtkrc-2.0` and the gsettings line in `scripts/install-themes.sh`. `fonts-inter` was already installed. Takes effect at the next login for running apps.
+
 ## 2026-11-28
 - New layout `Dev` (Super+D): the editor on top with 70% of the screen height and a terminal below with 30%; it is also second in the Super+Space cycle. Super+F and Super+Ctrl+F are now switches: they go full screen over the current layout and a second press returns to it (before, Super+F jumped to Full and the way back was cycling). Super+Ctrl+F also hides and shows the bar. From full screen, Super+Space (and Super+Ctrl+Tab) and Super+D leave it first and then change layout; Full is no longer in the Super+Space cycle, the switch is the way to it. Needs `xmonad --restart`.
 - Tall is the default layout now (it was F1Layout, which is second; Super+Space cycles to it): one window fills the screen and two sit in two full-height columns. Super+Shift+Space resets to Tall. Needs `xmonad --restart`.
