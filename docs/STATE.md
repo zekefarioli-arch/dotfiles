@@ -34,7 +34,7 @@ _Last updated: 2026-12-06_
 - Context cost: a fresh `home` session already starts at about 49k tokens (about 25% of 200k); this file is part of it, so keep it short.
 
 ## In progress
-Making Claude Code sessions easy to launch and share between this desktop, the Arch desktop and the phone. Steps 1 to 7 and the tmux step 1 (sessions in tmux, `▶ live`, the status line) are done; next: step 2, handoff that replaces the live session and archives the old one for 30 days. Plan and open ideas (8a to 8f): [ROADMAP.md](ROADMAP.md).
+Making Claude Code sessions easy to launch and share between this desktop, the Arch desktop and the phone. Steps 1 to 7 and the tmux step 1 (sessions in tmux, `▶ live`, the status line) are done; step 2 is done too (handoff over a live session asks, ends it, archives the old one for 30 days); not tried on screen yet. Plan and open ideas (8a to 8f): [ROADMAP.md](ROADMAP.md).
 
 ## Pending
 The full list is in [PENDING.md](PENDING.md); read it before proposing new work. The ones that matter most:
