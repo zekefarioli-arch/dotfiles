@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# zk-wallpaper: a wallpaper of its own on each monitor, chosen from a folder of images.
+#
+#   zk-wallpaper apply            paint the saved choice (autostart.sh runs this at login)
+#   zk-wallpaper set N IMAGE      image for monitor N (1 = first of `xrandr --listmonitors`)
+#   zk-wallpaper random [N]       random images: a different one per monitor, or only monitor N
+#   zk-wallpaper pick             rofi: choose the monitor, then the image (with thumbnails)
+#   zk-wallpaper list             the saved choice
+#
+# One image per line in ~/.config/zk-wallpaper/images, in the monitors' order; the images come
+# from $ZK_WALLPAPER_DIR (default ~/Pictures/catpuccin). Without a saved choice the two images
+# autostart.sh used before (dark-forest, dark-waves) are the default. feh paints them (one
+# --bg-fill with an image per screen); rejected: nitrogen (a GTK app for what is one command)
+# and variety (downloads images, far more than needed). See docs/DECISIONS.md (2026-12-06).
+set -eu
+
+dir=${ZK_WALLPAPER_DIR:-$HOME/Pictures/catpuccin}
+conf=${ZK_WALLPAPER_CONF:-$HOME/.config/zk-wallpaper/images}
+
+mapfile -t names < <(xrandr --listmonitors | awk 'NR>1 {print $NF}')
+n=${#names[@]}
+[ "$n" -gt 0 ] || { echo "zk-wallpaper: no monitors found" >&2; exit 1; }
+
+images=()
+[ -f "$conf" ] && mapfile -t images < "$conf"
+if [ ${#images[@]} -eq 0 ]; then images=("$dir/dark-forest.jpg" "$dir/dark-waves.jpg"); fi
+
+save() { mkdir -p "$(dirname "$conf")"; printf '%s\n' "${images[@]}" > "$conf"; }
+
+apply() {
+    local list=() i
+    for ((i = 0; i < n; i++)); do   # fewer images than monitors: start over from the first
+        local img=${images[$((i % ${#images[@]}))]}
+        [ -f "$img" ] || { echo "zk-wallpaper: missing $img" >&2; xsetroot -solid '#1e1e2e'; return 1; }
+        list+=("$img")
+    done
+    feh --no-fehbg --bg-fill "${list[@]}"
+}
+
+all_images() { find -L "$dir" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort; }
+
+set_one() {   # N IMAGE
+    local k=$1
+    case $k in ''|*[!0-9]*) echo "zk-wallpaper: monitor must be a number" >&2; exit 1;; esac
+    { [ "$k" -ge 1 ] && [ "$k" -le "$n" ]; } || { echo "zk-wallpaper: monitor $k does not exist (1 to $n)" >&2; exit 1; }
+    [ -f "$2" ] || { echo "zk-wallpaper: no such image: $2" >&2; exit 1; }
+    local i
+    for ((i = ${#images[@]}; i < n; i++)); do images[i]=${images[$((i % ${#images[@]}))]}; done
+    images[k-1]=$(realpath "$2")
+    save; apply
+}
+
+random() {    # [N]
+    mapfile -t pool < <(all_images)
+    [ ${#pool[@]} -gt 0 ] || { echo "zk-wallpaper: no images in $dir" >&2; exit 1; }
+    if [ -n "${1:-}" ]; then
+        set_one "$1" "$(printf '%s\n' "${pool[@]}" | shuf -n1)"
+    else
+        mapfile -t images < <(printf '%s\n' "${pool[@]}" | shuf -n "$n")
+        save; apply
+    fi
+}
+
+pick() {
+    local k=all choice
+    if [ "$n" -gt 1 ]; then
+        choice=$( { for ((i = 0; i < n; i++)); do echo "$((i + 1))  ${names[i]}"; done; echo "All (random)"; } \
+                  | rofi -dmenu -i -no-custom -p "Wallpaper: monitor") || exit 0
+        case $choice in All*) random; return;; *) k=${choice%% *};; esac
+    else
+        k=1
+    fi
+    choice=$( { echo "Random"; all_images | while IFS= read -r f; do printf '%s\0icon\x1f%s\n' "${f#"$dir"/}" "$f"; done; } \
+              | rofi -dmenu -i -no-custom -show-icons -p "Wallpaper") || exit 0
+    # from a shortcut nobody sees stderr: a failure has to reach the screen as a notification
+    if [ "$choice" = Random ]; then
+        (random "$k") || notify-send -u critical "zk-wallpaper" "Could not set a random wallpaper"
+    else
+        (set_one "$k" "$dir/$choice") 2>&1 | grep . | { read -r msg && notify-send -u critical "zk-wallpaper" "$msg"; } || true
+    fi
+}
+
+case ${1:-apply} in
+    apply)  apply ;;
+    set)    [ $# -eq 3 ] || { echo "usage: zk-wallpaper set N IMAGE" >&2; exit 1; }; set_one "$2" "$3" ;;
+    random) random "${2:-}" ;;
+    pick)   pick ;;
+    list)   for ((i = 0; i < n; i++)); do echo "$((i + 1)) ${names[i]}: ${images[$((i % ${#images[@]}))]}"; done ;;
+    *)      echo "usage: zk-wallpaper apply|set N IMAGE|random [N]|pick|list" >&2; exit 1 ;;
+esac

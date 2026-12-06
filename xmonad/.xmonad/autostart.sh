@@ -26,16 +26,10 @@ pkill -x xss-lock 2>/dev/null || true
 xsetroot -cursor_name left_ptr
 
 # 4) Wallpaper
-# Catppuccin Mocha wallpapers from orangci/walls-catppuccin-mocha: a different image on each
-# monitor (feh takes one image per screen, in the order of xrandr --listmonitors; with a single
-# monitor only the first is used)
-walls=~/Pictures/catpuccin
-if [ -f "$walls/dark-forest.jpg" ] && [ -f "$walls/dark-waves.jpg" ]; then
-  feh --no-fehbg --bg-fill "$walls/dark-forest.jpg" "$walls/dark-waves.jpg" &
-elif [ -f "$walls/dark-forest.jpg" ]; then
-  feh --no-fehbg --bg-fill "$walls/dark-forest.jpg" &
-elif [ -x ~/.fehbg ]; then
-  ~/.fehbg &
+# zk-wallpaper paints the saved image of each monitor (Super+u changes them); without a saved
+# choice it uses dark-forest and dark-waves from orangci/walls-catppuccin-mocha
+if [ -x ~/.local/bin/zk-wallpaper ]; then
+  ~/.local/bin/zk-wallpaper apply &
 else
   xsetroot -solid '#1e1e2e'
 fi

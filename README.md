@@ -97,6 +97,9 @@ For the full calendar I use a separate Brave profile that works as its own app (
 
 The profile has its own window class, extensions, theme and Google login, and xmonad pushes Brave's tabs and address bar off the top of the screen (the same `WebPanel-*` rule as `webapp --panel`), so it looks like an app and stays in the layout; it used to be fullscreen, which covered the bar and did not fit xmonad's layouts. I first tried a real app window (`brave --app`, which is also what tools such as Web App Hub create), but app windows have no side panel, and the Claude extension needs normal windows for its tab groups, so it cannot run there. The script's header lists the first-run steps.
 
+## Wallpaper
+`zk-wallpaper` gives each monitor its own image from `~/Pictures/catpuccin` (`ZK_WALLPAPER_DIR` changes the folder). `Super + u` opens rofi: choose the monitor, then the image (with thumbnails) or "Random". From a terminal: `zk-wallpaper set N IMAGE`, `random [N]`, `list` and `apply` (what `autostart.sh` runs at login). The choice is saved in `~/.config/zk-wallpaper/images`, one image per line in the order of `xrandr --listmonitors`. Painted with `feh`.
+
 ## Claude launcher
 `machine` shows and changes the name and the fixed address of the computer (the disk may move to another one):
 `machine status`, `machine name NAME [--hostname]` and `machine ip N`. The address is a DHCP reservation in the router: the tool

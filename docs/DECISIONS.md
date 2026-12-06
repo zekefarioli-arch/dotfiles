@@ -808,3 +808,9 @@ entries; the rest stands.
 - Why: it opened a second window on the same conversation, which is not what "go to" means.
 - Considered: searching by window title (breaks when the program changes it); only a notification (does not take me there).
 - Cost: needs `xdotool` and a window manager that honours `_NET_ACTIVE_WINDOW`; not seen on screen yet. Focusing sends no keys or clicks.
+
+## 2026-12-06: `zk-` prefix for new personal programs; `zk-wallpaper` on feh
+- Decided: new programs I write for myself are named `zk-<name>` (the existing ones, such as `claude-*`, `webapp`, `keybinds`, are not renamed). The first is `zk-wallpaper`: a bash script over `feh` (already installed) with a saved choice per monitor and a rofi picker on Super+u.
+- Why: `z`/`zk-<Tab>` lists everything that is mine and the names cannot clash with packages. Nothing needed renaming now.
+- Considered: no prefix; `z-` and `zeke-` (zk was chosen); renaming everything with compatibility links (a big change of keys.conf, `.desktop` files, tests and two repos in a live session; can still be done later); one `z` command with subcommands. For the wallpaper: nitrogen (a GTK app for one command), variety (downloads images, too much), a timer that rotates them (not asked for).
+- Cost: two naming styles live together until the old ones are renamed, if ever.
