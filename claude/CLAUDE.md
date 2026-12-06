@@ -22,7 +22,9 @@ you check disagrees with it, say so and fix the file.
 In the same commit as each change, update what it touches:
 - The state file of the machine you are on (`docs/STATE-thinkpad.md` for
   the ThinkPad): what is installed, configured, pending or broken now
-  (and its "Last updated" date).
+  (and its "Last updated" date). Keep it to one line per item: it is loaded
+  into every session. The full text of an item goes in `docs/STATE-DETAILS.md`
+  (this machine's; not loaded by itself, read it when the work touches the item).
 - `docs/CHANGELOG.md`: one line under today's date for changes that matter
   to the user.
 - `docs/DECISIONS.md`: when we choose between alternatives that shape the
