@@ -814,3 +814,9 @@ entries; the rest stands.
 - Why: `z`/`zk-<Tab>` lists everything that is mine and the names cannot clash with packages. Nothing needed renaming now.
 - Considered: no prefix; `z-` and `zeke-` (zk was chosen); renaming everything with compatibility links (a big change of keys.conf, `.desktop` files, tests and two repos in a live session; can still be done later); one `z` command with subcommands. For the wallpaper: nitrogen (a GTK app for one command), variety (downloads images, too much), a timer that rotates them (not asked for).
 - Cost: two naming styles live together until the old ones are renamed, if ever.
+
+## 2026-12-11: `zk-upgrade` script for programs installed by hand, not an apt hook
+- Decided: one script, `zk-upgrade`, runs apt and then one small step per hand-installed program (`agy`, Neovim first). Each step is independent and `--check` compares without installing. Neovim is verified against the `digest` of the GitHub release and the previous copy is kept in `nvim-linux-x86_64.old`.
+- Why: `apt upgrade` does not know agy, Neovim, Sunshine or the `.deb` files downloaded by hand, and I wanted a single command to remember.
+- Considered: a `DPkg::Post-Invoke` apt hook (runs as root, downloads inside apt, a failed download shows up as an apt error, and agy and Neovim live in $HOME); one systemd timer per program like `chromium-update` (right for Chromium, too much machinery for each small tool, and a Neovim minor jump should ask me first).
+- Cost: it must be run on purpose (it is not part of `apt upgrade`), and each new program needs its own step; WezTerm, Sunshine and ONLYOFFICE are not covered yet.

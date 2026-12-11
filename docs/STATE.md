@@ -7,7 +7,7 @@ item here; the full text of each item (versions, checks, how to undo it) is in
 when the work touches it. Update both in the same commit as the change. History goes in
 CHANGELOG.md, reasons in DECISIONS.md.
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-11_
 
 ## Machine
 - Ryzen 9 desktop, hostname `zeke-ryzen9-desktop`, 32 GB RAM (6000 MT/s), 1 TB NVMe (moved from the ThinkPad on 2026-10-17). KVM works. User `zeke`; LightDM starts xmonad.
@@ -31,6 +31,7 @@ _Last updated: 2026-12-06_
 
 ## Claude Code
 - Session tools are the repo claude-tools (`claude-new`, `claude-pick` on Super+a, `claude-fresh`, `claude-tmux`, `claude-statusline`, `claudio`), linked into ~/.local/bin; use in docs/SESSIONS.md. Sessions now run inside one tmux session per folder (`claude-<folder>`); `claude-pick` shows `▶ live`. `pc-admin` is the numbered session for fixing the computer.
+- `agy` (Antigravity CLI, Gemini; binary ~/.local/bin/agy, not apt) 1.5.29, the latest on 2026-12-11; the shell function `agy` picks a model, `command agy` skips it. `zk-upgrade` (apt + `agy update` + Neovim tarball; `--check` compares only) is the one command for upgrades; WezTerm, Sunshine and ONLYOFFICE `.deb` are not in it yet. Neovim 0.13.0 is out and not installed (0.12.6).
 - ~/CLAUDE.md imports this file through the symlink ~/.claude/STATE.local.md. Memory: ~/.claude/projects/-home-zeke/memory/.
 - Context cost: a fresh `home` session already starts at about 49k tokens (about 25% of 200k); this file is part of it, so keep it short.
 

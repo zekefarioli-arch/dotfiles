@@ -100,6 +100,9 @@ The profile has its own window class, extensions, theme and Google login, and xm
 ## Wallpaper
 `zk-wallpaper` gives each monitor its own image from `~/Pictures/catpuccin` (`ZK_WALLPAPER_DIR` changes the folder). `Super + u` opens rofi: choose the monitor, then the image (with thumbnails) or "Random". From a terminal: `zk-wallpaper set N IMAGE`, `random [N]`, `list` and `apply` (what `autostart.sh` runs at login). The choice is saved in `~/.config/zk-wallpaper/images`, one image per line in the order of `xrandr --listmonitors`. Painted with `feh`.
 
+## Updates
+`zk-upgrade` updates everything in one go: `sudo apt update && upgrade`, then the programs installed by hand: `agy` (its own `agy update`) and Neovim (official tarball in `~/.local/nvim-linux-x86_64`, checked against the release's sha256; the old copy stays in `nvim-linux-x86_64.old` for one generation). `--check` only compares versions, `--no-apt` skips apt, `-y` skips the question before a Neovim minor jump (0.12 to 0.13 can break plugins). A step that fails does not stop the others. Chromium keeps its own timer (`chromium-update`); WezTerm, Sunshine and ONLYOFFICE are not covered yet.
+
 ## Claude launcher
 `machine` shows and changes the name and the fixed address of the computer (the disk may move to another one):
 `machine status`, `machine name NAME [--hostname]` and `machine ip N`. The address is a DHCP reservation in the router: the tool

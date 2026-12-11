@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# One command to update the apt packages and the programs installed by hand (no package manager knows them).
+# Usage: zk-upgrade [--check] [--no-apt] [-y]
+#   --check   only compare versions, install nothing (apt still runs `apt update`, which needs sudo)
+#   --no-apt  skip the apt step
+#   -y        do not ask before a Neovim minor or major jump
+# Why a script and not an apt hook: a DPkg::Post-Invoke hook runs as root, downloads inside apt and makes apt report
+# an error when a download fails; agy and Neovim live in $HOME anyway (DECISIONS.md 2026-12-11).
+# Each step is independent: one that fails does not stop the others, and the exit status says how many failed.
+# To add a program, write a step_<name> function and add its name to `steps`. Programs not here yet: WezTerm,
+# Sunshine and ONLYOFFICE (.deb), Ghostty, Orca; Chromium has its own timer (chromium-update).
+set -uo pipefail
+
+check=0 apt=1 yes=0
+for a in "$@"; do
+  case $a in
+    --check) check=1 ;;
+    --no-apt) apt=0 ;;
+    -y) yes=1 ;;
+    -h|--help) sed -n '2,6p' "$0" | sed 's/^# \?//'; exit 0 ;;
+    *) echo "unknown option: $a (try --help)" >&2; exit 2 ;;
+  esac
+done
+
+step_apt() {
+  sudo apt update || return 1
+  if [ $check = 1 ]; then apt list --upgradable 2>/dev/null | tail -n +2; return 0; fi
+  sudo apt upgrade
+}
+
+# Antigravity CLI: its own `agy update` does the work. Bypasses the shell function `agy` (model picker) by being a script.
+step_agy() {
+  command -v agy >/dev/null || { echo "agy is not installed"; return 1; }
+  echo "agy $(agy --version 2>&1 | head -1)"
+  [ $check = 1 ] && { echo "(run without --check to update)"; return 0; }
+  agy update
+}
+
+# Neovim: the official tarball unpacked in ~/.local/nvim-linux-x86_64 (linked as ~/.local/bin/nvim). The checksum comes
+# from the release's own `digest` field in the GitHub API. The old copy stays in <dir>.old for one generation, because
+# Neovim is pre-1.0 and a minor jump (0.12 -> 0.13) can break plugins.
+step_nvim() {
+  local dest=${ZK_NVIM_DIR:-$HOME/.local/nvim-linux-x86_64}
+  local api=${ZK_NVIM_API:-https://api.github.com/repos/neovim/neovim/releases/latest}
+  local have latest url digest tmp
+  have=$("$dest/bin/nvim" --version 2>/dev/null | sed -n '1s/^NVIM v//p')
+  [ -n "$have" ] || { echo "no Neovim found in $dest"; return 1; }
+  read -r latest url digest < <(curl -fsS "$api" | python3 -c '
+import sys, json
+d = json.load(sys.stdin)
+a = next(a for a in d["assets"] if a["name"] == "nvim-linux-x86_64.tar.gz")
+print(d["tag_name"].lstrip("v"), a["browser_download_url"], a["digest"].removeprefix("sha256:"))') || return 1
+  [ -n "${digest:-}" ] || { echo "could not read the latest Neovim release"; return 1; }
+  echo "neovim installed: $have, latest: $latest"
+  if [ "$(printf '%s\n%s\n' "$have" "$latest" | sort -V | tail -1)" = "$have" ]; then echo "up to date"; return 0; fi
+  [ $check = 1 ] && return 0
+  if [ "${have%.*}" != "${latest%.*}" ] && [ $yes = 0 ]; then
+    read -r -p "Minor jump ${have%.*} -> ${latest%.*} can break plugins (old copy is kept in $dest.old). Install? [y/N] " ans
+    [ "$ans" = y ] || { echo "skipped"; return 0; }
+  fi
+  tmp=$(mktemp -d)
+  curl -fL --progress-bar -o "$tmp/nvim.tar.gz" "$url" || { rm -rf "$tmp"; return 1; }
+  if [ "$(sha256sum "$tmp/nvim.tar.gz" | cut -d' ' -f1)" != "$digest" ]; then
+    echo "checksum mismatch, nothing installed"; rm -rf "$tmp"; return 1
+  fi
+  tar -xzf "$tmp/nvim.tar.gz" -C "$tmp" || { rm -rf "$tmp"; return 1; }
+  "$tmp/nvim-linux-x86_64/bin/nvim" --version >/dev/null || { echo "the new build does not run, nothing installed"; rm -rf "$tmp"; return 1; }
+  rm -rf "$dest.old"; mv "$dest" "$dest.old" && mv "$tmp/nvim-linux-x86_64" "$dest" || { rm -rf "$tmp"; return 1; }
+  rm -rf "$tmp"
+  echo "installed Neovim $latest (previous one in $dest.old)"
+}
+
+steps=(agy nvim)
+[ $apt = 1 ] && steps=(apt "${steps[@]}")
+failed=()
+for s in "${steps[@]}"; do
+  echo "== $s"
+  step_$s || failed+=("$s")
+done
+if [ ${#failed[@]} -gt 0 ]; then echo "failed: ${failed[*]}" >&2; exit ${#failed[@]}; fi

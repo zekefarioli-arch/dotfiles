@@ -4,6 +4,9 @@ What changed on the system, newest first, one line per change that matters
 to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
+## 2026-12-11
+- New `zk-upgrade`: one command for `apt update && upgrade` plus the programs installed by hand, `agy` and Neovim for now (`--check` only compares). Neovim comes from the official tarball with its sha256 checked and the old copy kept in `.old`; a minor jump (0.12 to 0.13) asks first.
+
 ## 2026-12-06
 - New `zk-wallpaper` (Super+u): a wallpaper of its own on each monitor, chosen in rofi with thumbnails (or random); the choice is kept between logins. `autostart.sh` runs it instead of the fixed feh line. From now on the programs I write for myself start with `zk-` (the ones that exist keep their names).
 - Win+A "Go to the running session" now brings forward the terminal window that already shows it (`xdotool windowactivate`) instead of opening a second window on the same tmux session; it opens a window only if none is attached here. Repo claude-tools.
