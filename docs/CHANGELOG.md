@@ -5,6 +5,7 @@ to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
 ## 2026-12-16
+- Network now shows only in the tray (`nm-applet`): the `wlan` and `eth` modules left the bar. `pasystray` no longer starts, since the bar already has the volume (use `pavucontrol` for the output). The click on the old wlan module (`net-info`) is gone; `nm-applet` shows the details.
 - The tray icons (Claude Code, bluetooth, CopyQ, KDE Connect) sit on one contiguous grey strip (`surface1`, Mocha) so they stand out on the bar.
 - KDE Connect SMS and other Kirigami apps now use Catppuccin Mocha Pink: `~/.config/kdeglobals` holds the KDE colour scheme (Kvantum alone does not reach them). Restart the app to see it.
 

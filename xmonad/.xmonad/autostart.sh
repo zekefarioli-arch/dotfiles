@@ -35,9 +35,9 @@ else
 fi
 
 # 5) System tray applets
+# pasystray is not started: the bar already shows the volume (2026-12-16)
 nm-applet &
 blueman-applet &
-pasystray &
 copyq --start-server &
 kdeconnectd &        # phone integration (KDE Connect daemon only)
 # Pink target when the keyboard's mouse keys move the pointer; needs `xinput` (apt) and the NEO ERGO keyboard.
