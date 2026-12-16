@@ -33,6 +33,9 @@ echo "==> Qt: Kvantum catppuccin-$FLAVOR-$ACCENT"
 git clone -q --depth 1 https://github.com/catppuccin/kvantum "$TMP/kvantum"
 rm -rf "$HOME/.config/Kvantum/catppuccin-$FLAVOR-$ACCENT"
 cp -r "$TMP/kvantum/themes/catppuccin-$FLAVOR-$ACCENT" "$HOME/.config/Kvantum/"
+# Kirigami apps (kdeconnect-sms, ...) take their colours from kdeglobals, not from Kvantum.
+# dotfiles/qt/.config/kdeglobals is that scheme (Mocha Pink); to change flavour, copy
+# generated/color-schemes/Catppuccin<Flavor><Accent>.colors from github.com/catppuccin/kde over it.
 
 echo "==> Icons: Papirus-Dark with cat-$FLAVOR-$ACCENT folders"
 curl -fsSL https://raw.githubusercontent.com/PapirusDevelopmentTeam/papirus-icon-theme/master/install.sh |

@@ -7,9 +7,16 @@
 # Why a script and not an apt hook: a DPkg::Post-Invoke hook runs as root, downloads inside apt and makes apt report
 # an error when a download fails; agy and Neovim live in $HOME anyway (DECISIONS.md 2026-12-11).
 # Each step is independent: one that fails does not stop the others, and the exit status says how many failed.
-# To add a program, write a step_<name> function and add its name to `steps`. Programs not here yet: WezTerm,
-# Sunshine and ONLYOFFICE (.deb), Ghostty, Orca; Chromium has its own timer (chromium-update).
+# To add a program, write a step_<name> function and add its name to `steps`. Programs not here yet: ONLYOFFICE
+# (.deb), Ghostty, Orca; Chromium has its own timer (chromium-update).
+# The .deb steps (WezTerm, Sunshine) check the file against the `digest` of the GitHub release and install it with
+# `sudo apt install ./file`, which resolves dependencies and asks before it acts. Test hooks: ZK_SUDO, ZK_STATE_DIR,
+# ZK_OS_VERSION_ID and the ZK_*_API urls.
 set -uo pipefail
+
+sudo=${ZK_SUDO:-sudo}
+state=${ZK_STATE_DIR:-$HOME/.local/state/zk-upgrade}
+os_id=${ZK_OS_VERSION_ID:-$(. /etc/os-release; echo "$VERSION_ID")}
 
 check=0 apt=1 yes=0
 for a in "$@"; do
@@ -23,9 +30,9 @@ for a in "$@"; do
 done
 
 step_apt() {
-  sudo apt update || return 1
+  $sudo apt update || return 1
   if [ $check = 1 ]; then apt list --upgradable 2>/dev/null | tail -n +2; return 0; fi
-  sudo apt upgrade
+  $sudo apt upgrade
 }
 
 # Antigravity CLI: its own `agy update` does the work. Bypasses the shell function `agy` (model picker) by being a script.
@@ -70,7 +77,65 @@ print(d["tag_name"].lstrip("v"), a["browser_download_url"], a["digest"].removepr
   echo "installed Neovim $latest (previous one in $dest.old)"
 }
 
-steps=(agy nvim)
+# Download $1 to $3 and check its sha256 against $2.
+fetch_deb() {
+  curl -fL --progress-bar -o "$3" "$1" || return 1
+  [ "$(sha256sum "$3" | cut -d' ' -f1)" = "$2" ] || { echo "checksum mismatch, nothing installed"; return 1; }
+}
+
+# WezTerm: the project's nightly .deb (the last stable release is from 2024, DECISIONS.md 2026-11-26). The nightly keeps
+# its tag and only its file changes, so "newer" means "a different sha256 than the one I installed": the installed .deb
+# is kept in $state/wezterm.deb (and the one before it in wezterm-previous.deb, to go back to if a nightly is bad).
+# The first run has no record of the installed build, so it installs the current nightly once.
+step_wezterm() {
+  command -v wezterm >/dev/null || { echo "wezterm is not installed"; return 1; }
+  local api=${ZK_WEZTERM_API:-https://api.github.com/repos/wezterm/wezterm/releases/tags/nightly}
+  local url digest have tmp
+  read -r url digest < <(curl -fsSL "$api" | python3 -c '
+import sys, json
+d = json.load(sys.stdin)
+a = next(a for a in d["assets"] if a["name"] == f"wezterm-nightly.Ubuntu{sys.argv[1]}.deb")
+print(a["browser_download_url"], a["digest"].removeprefix("sha256:"))' "$os_id") || return 1
+  have=$(sha256sum "$state/wezterm.deb" 2>/dev/null | cut -d' ' -f1)
+  echo "wezterm installed: $(wezterm --version | cut -d' ' -f2)"
+  if [ "$have" = "$digest" ]; then echo "up to date"; return 0; fi
+  if [ $check = 1 ]; then
+    [ -n "$have" ] && echo "a newer nightly build is available" || echo "installed build not recorded: the next run installs the current nightly"
+    return 0
+  fi
+  mkdir -p "$state"; tmp=$(mktemp -d)
+  fetch_deb "$url" "$digest" "$tmp/wezterm.deb" || { rm -rf "$tmp"; return 1; }
+  $sudo apt install "$tmp/wezterm.deb" || { rm -rf "$tmp"; return 1; }
+  [ -f "$state/wezterm.deb" ] && mv "$state/wezterm.deb" "$state/wezterm-previous.deb"
+  mv "$tmp/wezterm.deb" "$state/wezterm.deb"; rm -rf "$tmp"
+  echo "installed the nightly; the previous .deb is in $state/wezterm-previous.deb (sudo apt install it to go back)"
+}
+
+# Sunshine: the LizardByte .deb for this Ubuntu release (no apt repo, DECISIONS.md 2026-10-31). The version is in the
+# file name, so dpkg compares it with the installed one. The running service is not restarted: that would cut a stream
+# in progress, so the command to do it is printed.
+step_sunshine() {
+  local api=${ZK_SUNSHINE_API:-https://api.github.com/repos/LizardByte/Sunshine/releases/latest}
+  local have latest url digest tmp
+  have=$(dpkg-query -W -f='${Version}' sunshine 2>/dev/null)
+  [ -n "$have" ] || { echo "sunshine is not installed"; return 1; }
+  read -r latest url digest < <(curl -fsSL "$api" | python3 -c '
+import sys, json
+d = json.load(sys.stdin)
+end = f"+ubuntu{sys.argv[1]}_amd64.deb"
+a = next(a for a in d["assets"] if a["name"].startswith("sunshine_") and a["name"].endswith(end))
+print(a["name"][len("sunshine_"):-len("_amd64.deb")], a["browser_download_url"], a["digest"].removeprefix("sha256:"))' "$os_id") || return 1
+  echo "sunshine installed: $have, latest: $latest"
+  dpkg --compare-versions "$latest" gt "$have" || { echo "up to date"; return 0; }
+  [ $check = 1 ] && return 0
+  tmp=$(mktemp -d)
+  fetch_deb "$url" "$digest" "$tmp/sunshine.deb" || { rm -rf "$tmp"; return 1; }
+  $sudo apt install "$tmp/sunshine.deb" || { rm -rf "$tmp"; return 1; }
+  rm -rf "$tmp"
+  echo "installed Sunshine $latest; restart it when no stream is running: systemctl --user restart app-dev.lizardbyte.app.Sunshine.service"
+}
+
+steps=(agy nvim wezterm sunshine)
 [ $apt = 1 ] && steps=(apt "${steps[@]}")
 failed=()
 for s in "${steps[@]}"; do

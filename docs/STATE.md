@@ -7,7 +7,7 @@ item here; the full text of each item (versions, checks, how to undo it) is in
 when the work touches it. Update both in the same commit as the change. History goes in
 CHANGELOG.md, reasons in DECISIONS.md.
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-16_
 
 ## Machine
 - Ryzen 9 desktop, hostname `zeke-ryzen9-desktop`, 32 GB RAM (6000 MT/s), 1 TB NVMe (moved from the ThinkPad on 2026-10-17). KVM works. User `zeke`; LightDM starts xmonad.
@@ -18,7 +18,7 @@ _Last updated: 2026-12-11_
 
 ## Desktop
 - xmonad (shortcuts in ~/.xmonad/keys.conf, actions in actions.conf, catalog in xmonad.hs; `keybinds` = Super+F1). Layouts: Tall default, `Dev` (Super+D), Super+F / Super+Ctrl+F switch full screen. Monitor focus (Super+s, pink frame, pointer jump), Super+z finds the pointer, keyboard mouse keys show a pink crosshair. Super+Ctrl+N and the monitor frame are not confirmed on screen yet.
-- Polybar (floating pill bar per monitor), picom (rounded, blur, 0.2 s geometry animation), dropdown terminal (alacritty + tmux `drop`, Super+Ctrl+T), Catppuccin Mocha with pink accent everywhere, GTK font Inter 10, Papirus-Dark icons.
+- Polybar (floating pill bar per monitor), picom (rounded, blur, 0.2 s geometry animation), dropdown terminal (alacritty + tmux `drop`, Super+Ctrl+T), Catppuccin Mocha with pink accent everywhere (Qt: qt6ct + Kvantum, and `kdeglobals` for Kirigami apps), GTK font Inter 10, Papirus-Dark icons.
 - Terminals: Alacritty is the default; WezTerm (nightly `.deb`), kitty and Ghostty are installed to try (not tried on screen). Orca (729 MB, runs agents in git worktrees) is installed to try, not run yet; `scripts/uninstall-orca.sh` removes it.
 - Wallpaper: `zk-wallpaper` (Super+u, one image per monitor, saved in ~/.config/zk-wallpaper). New own programs use the `zk-` prefix.
 - Lock is manual (Super+L, i3lock); the monitors turn off after 5 min. ibus popups can pile up (`ibus restart` clears them).
@@ -31,7 +31,7 @@ _Last updated: 2026-12-11_
 
 ## Claude Code
 - Session tools are the repo claude-tools (`claude-new`, `claude-pick` on Super+a, `claude-fresh`, `claude-tmux`, `claude-statusline`, `claudio`), linked into ~/.local/bin; use in docs/SESSIONS.md. Sessions now run inside one tmux session per folder (`claude-<folder>`); `claude-pick` shows `▶ live`. `pc-admin` is the numbered session for fixing the computer.
-- `agy` (Antigravity CLI, Gemini; binary ~/.local/bin/agy, not apt) 1.5.29, the latest on 2026-12-11; the shell function `agy` picks a model, `command agy` skips it. `zk-upgrade` (apt + `agy update` + Neovim tarball; `--check` compares only) is the one command for upgrades; WezTerm, Sunshine and ONLYOFFICE `.deb` are not in it yet. Neovim 0.13.0 is out and not installed (0.12.6).
+- `agy` (Antigravity CLI, Gemini; binary ~/.local/bin/agy, not apt) 1.5.29, the latest on 2026-12-11; the shell function `agy` picks a model, `command agy` skips it. `zk-upgrade` (apt + `agy update` + Neovim tarball + WezTerm nightly and Sunshine `.deb`; `--check` compares only) is the one command for upgrades; ONLYOFFICE `.deb` is not in it yet. Neovim is 0.13.0.
 - ~/CLAUDE.md imports this file through the symlink ~/.claude/STATE.local.md. Memory: ~/.claude/projects/-home-zeke/memory/.
 - Context cost: a fresh `home` session already starts at about 49k tokens (about 25% of 200k); this file is part of it, so keep it short.
 

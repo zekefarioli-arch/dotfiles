@@ -4,7 +4,12 @@ What changed on the system, newest first, one line per change that matters
 to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
+## 2026-12-16
+- The tray icons (Claude Code, bluetooth, CopyQ, KDE Connect) sit on one contiguous grey strip (`surface1`, Mocha) so they stand out on the bar.
+- KDE Connect SMS and other Kirigami apps now use Catppuccin Mocha Pink: `~/.config/kdeglobals` holds the KDE colour scheme (Kvantum alone does not reach them). Restart the app to see it.
+
 ## 2026-12-11
+- `zk-upgrade` also updates WezTerm (the nightly `.deb`; it keeps the previous one to go back to) and Sunshine (the LizardByte `.deb`; it does not restart the service). Both check the release's sha256 first.
 - New `zk-upgrade`: one command for `apt update && upgrade` plus the programs installed by hand, `agy` and Neovim for now (`--check` only compares). Neovim comes from the official tarball with its sha256 checked and the old copy kept in `.old`; a minor jump (0.12 to 0.13) asks first.
 
 ## 2026-12-06

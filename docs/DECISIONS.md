@@ -819,4 +819,26 @@ entries; the rest stands.
 - Decided: one script, `zk-upgrade`, runs apt and then one small step per hand-installed program (`agy`, Neovim first). Each step is independent and `--check` compares without installing. Neovim is verified against the `digest` of the GitHub release and the previous copy is kept in `nvim-linux-x86_64.old`.
 - Why: `apt upgrade` does not know agy, Neovim, Sunshine or the `.deb` files downloaded by hand, and I wanted a single command to remember.
 - Considered: a `DPkg::Post-Invoke` apt hook (runs as root, downloads inside apt, a failed download shows up as an apt error, and agy and Neovim live in $HOME); one systemd timer per program like `chromium-update` (right for Chromium, too much machinery for each small tool, and a Neovim minor jump should ask me first).
-- Cost: it must be run on purpose (it is not part of `apt upgrade`), and each new program needs its own step; WezTerm, Sunshine and ONLYOFFICE are not covered yet.
+- Cost: it must be run on purpose (it is not part of `apt upgrade`), and each new program needs its own step; WezTerm, Sunshine and ONLYOFFICE are not covered yet (WezTerm and Sunshine were added the same day, see the next entry).
+
+## 2026-12-11: WezTerm and Sunshine in `zk-upgrade`: how "newer" is decided and what is not restarted
+- Decided: both are `.deb` files installed with `sudo apt install ./file` after the sha256 matches the `digest` in GitHub's releases API. Sunshine is newer when `dpkg --compare-versions` says so (the version is in the file name). WezTerm's nightly keeps its tag and only the file changes, so it is newer when its sha256 differs from the `.deb` I installed last, kept in `~/.local/state/zk-upgrade/wezterm.deb`; the one before it stays in `wezterm-previous.deb`. Sunshine's service is not restarted: the command is printed.
+- Why: the nightly has no version to compare and the installed package cannot tell me which build it came from; a stored copy answers it and doubles as a rollback. Restarting Sunshine would cut a stream in progress.
+- Considered: comparing the build date in `wezterm --version` with the asset's upload time (the version is the commit's date, not the upload's, so it is unreliable); keeping only a stored sha256 (no way back if a nightly is bad); restarting Sunshine from the script (surprising mid-stream).
+- Cost: the first run does not know which nightly is installed, so it installs the current one once. Nightlies move every day, so `zk-upgrade` will usually find a new WezTerm and `apt` asks to confirm each time.
+
+## 2026-12-16: Kirigami apps get Catppuccin from `kdeglobals`, not from Kvantum
+- Decided: `qt/.config/kdeglobals` is the official Catppuccin Mocha Pink KDE colour scheme (`generated/color-schemes/CatppuccinMochaPink.colors` of catppuccin/kde), stowed like the other configs. `kdeconnect-sms` ignored the theme because Kirigami reads colours through KColorScheme, which reads `kdeglobals`; qt6ct and Kvantum only style classic widgets.
+- Why: it is one small file and fixes every Kirigami/KF6 app at once.
+- Considered: setting `QT_QUICK_CONTROLS_STYLE` (it changes the control style, not where the colours come from); installing the whole KDE look-and-feel package (needs Plasma pieces this desktop does not have); a per-app wrapper script (one fix per app).
+- Cost: if I change flavour or accent, this file must be replaced by hand (the comment in `install-themes.sh` says how). Not confirmed on screen yet.
+
+## 2026-12-16: no phone module and no tray background in Polybar (tried, removed the same day)
+- Decided: the bar keeps the KDE Connect indicator in the systray and the original tray settings. I tried a `custom/script` module (name and battery over D-Bus) and a coloured background behind the tray icons, and removed both.
+- Why: the module was not wanted next to the indicator that already works; Polybar paints the tray background as a square rectangle that clashes with the round bar, light green hid the white icons, a colour outside Mocha (Latte green) broke the theme, and the tray icons (Claude Code, CopyQ) vanished and came back when the focus changed monitor.
+- Considered: pink markers around the tray (not tried); a lighter grey, `surface2` (tried, still square).
+
+## 2026-12-16: grey tray background, `surface1`, with the original spacing
+- Decided: `tray-background = surface1` (#45475a) with no padding and no spacing (`tray-padding = 0`, `tray-spacing = 0`, size 16) so the icons form one contiguous strip. This reverses the "no tray background" part of the entry above; the phone module stays out.
+- Why: I asked for the tray to stand out; the first try failed because of bigger spacing and size, not because of the grey. Mocha surface1 is visible and keeps the white icons readable.
+- Cost: Polybar paints it as a rectangle, not round like the bar; the wider Claude Code icon touches its neighbours.
