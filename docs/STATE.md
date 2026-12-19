@@ -7,14 +7,14 @@ item here; the full text of each item (versions, checks, how to undo it) is in
 when the work touches it. Update both in the same commit as the change. History goes in
 CHANGELOG.md, reasons in DECISIONS.md.
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-19_
 
 ## Machine
 - Ryzen 9 desktop, hostname `zeke-ryzen9-desktop`, 32 GB RAM (6000 MT/s), 1 TB NVMe (moved from the ThinkPad on 2026-10-17). KVM works. User `zeke`; LightDM starts xmonad.
 - Ubuntu 26.04 LTS, kernel 7.0.x, ext4 on LVM (root 300 GB, 628 GB unassigned in `ubuntu-vg`). No snap (purged and pinned). ufw on, ssh from the LAN only.
 - Network: wired `eno1`, fixed address `.23` (router reservation), in the NestNetController group `workstations` (the night cut never takes it). Wi-Fi is down. Timezone is automatic (Europe/London).
 - Virtualization: KVM and libvirt; one VM `ci-runner` (GitHub Actions runners for `mock-oclock` and `due-card`, 6 vCPU, 6 GB, autostart). Suspend must stay off while it serves CI. Runbook: home-infra `runbooks/ci-runner.md`; `ci-status` is Super+C.
-- Sunshine (Moonlight host, `.deb`, manual updates), ProtonVPN without the Proton app (`protonvpn-conf`, Super+y), rootless Podman, Android SDK and emulators (~/Android, no Android Studio), MCP code index `appia` (inactive in ~ and non-git folders).
+- Sunshine (Moonlight host, `.deb`, manual updates, not started at login: start it by hand), ProtonVPN without the Proton app (`protonvpn-conf`, Super+y), rootless Podman, Android SDK and emulators (~/Android, no Android Studio), MCP code index `appia` (inactive in ~ and non-git folders).
 
 ## Desktop
 - xmonad (shortcuts in ~/.xmonad/keys.conf, actions in actions.conf, catalog in xmonad.hs; `keybinds` = Super+F1). Layouts: Tall default, `Dev` (Super+D), Super+F / Super+Ctrl+F switch full screen. Monitor focus (Super+s, pink frame, pointer jump), Super+z finds the pointer, keyboard mouse keys show a pink crosshair. Super+Ctrl+N and the monitor frame are not confirmed on screen yet.

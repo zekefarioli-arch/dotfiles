@@ -842,3 +842,9 @@ entries; the rest stands.
 - Decided: `tray-background = surface1` (#45475a) with no padding and no spacing (`tray-padding = 0`, `tray-spacing = 0`, size 16) so the icons form one contiguous strip. This reverses the "no tray background" part of the entry above; the phone module stays out.
 - Why: I asked for the tray to stand out; the first try failed because of bigger spacing and size, not because of the grey. Mocha surface1 is visible and keeps the white icons readable.
 - Cost: Polybar paints it as a rectangle, not round like the bar; the wider Claude Code icon touches its neighbours.
+
+## 2026-12-19: volume and KDE Connect icons in the tray at login, Sunshine on demand
+- Decided: `autostart.sh` starts `pasystray` and `kdeconnect-indicator` (besides `kdeconnectd`), and no longer starts Sunshine. This reverses the 2026-12-16 change that dropped `pasystray` because the bar already shows the volume; the bar's volume module stays.
+- Why: I want the volume one click away in the tray and the phone status visible without opening anything; Sunshine only matters when I stream, and it holds ports and CPU the rest of the time.
+- Considered: an XDG autostart `.desktop` for each (xmonad under LightDM does not run them, so the script is the one place); enabling the Sunshine unit (its target is never reached here, see 2026-10-31).
+- Cost: two more small processes at login; to stream I run `systemctl --user start app-dev.lizardbyte.app.Sunshine.service`.

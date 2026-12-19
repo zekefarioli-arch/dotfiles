@@ -35,15 +35,16 @@ else
 fi
 
 # 5) System tray applets
-# pasystray is not started: the bar already shows the volume (2026-12-16)
+# pasystray is back (2026-12-19): the volume icon in the tray, next to the bar's own volume
+# (it was dropped on 2026-12-16 and I asked for it again; see docs/DECISIONS.md)
 nm-applet &
+pasystray &
 blueman-applet &
 copyq --start-server &
-kdeconnectd &        # phone integration (KDE Connect daemon only)
+kdeconnectd &        # phone integration (KDE Connect daemon)
+kdeconnect-indicator &   # its tray status icon (battery, connected phone)
 # Pink target when the keyboard's mouse keys move the pointer; needs `xinput` (apt) and the NEO ERGO keyboard.
 pkill -f '^python3 .*/kbd-mouse-watch'; command -v xinput >/dev/null && kbd-mouse-watch &
 dunst &
-# Sunshine (game stream host) on machines that have it. Its unit is WantedBy graphical-session.target,
-# which xmonad under LightDM never reaches, so it is started here instead of enabled.
-systemctl --user cat app-dev.lizardbyte.app.Sunshine.service >/dev/null 2>&1 &&
-  systemctl --user start app-dev.lizardbyte.app.Sunshine.service
+# Sunshine (game stream host) is not started at login any more (2026-12-19). To stream, start it by
+# hand: `systemctl --user start app-dev.lizardbyte.app.Sunshine.service` (stop it the same way).

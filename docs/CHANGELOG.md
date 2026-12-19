@@ -4,6 +4,9 @@ What changed on the system, newest first, one line per change that matters
 to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
+## 2026-12-19
+- The tray has the volume icon again (`pasystray`) and the KDE Connect status icon (`kdeconnect-indicator`) at every xmonad start. Sunshine no longer starts at login; start it by hand when I want to stream.
+
 ## 2026-12-16
 - Network now shows only in the tray (`nm-applet`): the `wlan` and `eth` modules left the bar. `pasystray` no longer starts, since the bar already has the volume (use `pavucontrol` for the output). The click on the old wlan module (`net-info`) is gone; `nm-applet` shows the details.
 - The tray icons (Claude Code, bluetooth, CopyQ, KDE Connect) sit on one contiguous grey strip (`surface1`, Mocha) so they stand out on the bar.
