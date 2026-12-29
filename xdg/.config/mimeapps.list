@@ -24,3 +24,4 @@ application/epub+zip=atril.desktop
 application/x-cbz=atril.desktop
 image/vnd.djvu=atril.desktop
 application/postscript=atril.desktop
+inode/directory=pcmanfm.desktop

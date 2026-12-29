@@ -1,0 +1,17 @@
+#!/bin/bash
+# zk-open-path PATH[:LINE[:COL]] — open a file path found on screen with its default app.
+# Called by Alacritty's path hint (Ctrl+click or Ctrl+Shift+O). It cleans what the regex
+# matched: expands ~, drops :line:col and trailing punctuation, and ignores the "//host/..."
+# tail of an URL (the URL hint handles those). ZK_OPEN_DRYRUN=1 prints the result instead.
+p="$1"
+[[ "$p" == //* ]] && exit 0
+p="${p%%[,.;:)\]\}\'\"]}"   # one trailing punctuation mark
+while [[ "$p" =~ ^(.*[^0-9:]):[0-9]+(:[0-9]+)?$ ]]; do p="${BASH_REMATCH[1]}"; done
+[[ "$p" == "~" || "$p" == "~/"* ]] && p="$HOME${p#\~}"
+if [[ ! -e "$p" ]]; then
+  [[ -n "$ZK_OPEN_DRYRUN" ]] && echo "missing: $p" && exit 1
+  notify-send -t 3000 "zk-open-path" "Not found: $p"
+  exit 1
+fi
+if [[ -n "$ZK_OPEN_DRYRUN" ]]; then echo "$p"; exit 0; fi
+exec xdg-open "$p"

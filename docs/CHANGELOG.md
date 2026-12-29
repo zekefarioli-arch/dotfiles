@@ -4,6 +4,14 @@ What changed on the system, newest first, one line per change that matters
 to me. Commit messages have the details (`git log`); this file is the summary
 I can read in a minute. Add a line in the same commit as the change.
 
+## 2026-12-29
+- `fotos` (the phone's camera folder in PCManFM, through KDE Connect) is in the dotfiles now. It no longer keeps the terminal busy until the window closes, and it says so when the phone cannot be reached. The phone's id moved to `~/.config/fotos/device`, outside the repo.
+- Folders open in PCManFM by default (`mimeapps.list`).
+
+## 2026-12-25
+- tmux now passes hyperlinks (OSC 8) to Alacritty, so file paths and URLs printed by Claude Code can be underlined and Ctrl+clicked (Ctrl+Shift+clicked, with tmux's mouse on). Not confirmed on screen yet.
+- Alacritty has a path hint: Ctrl+click (Ctrl+Shift+click inside tmux) or Ctrl+Shift+O opens a file path shown on screen with its default app, through `zk-open-path`. Not confirmed on screen yet.
+
 ## 2026-12-19
 - The tray has the volume icon again (`pasystray`) and the KDE Connect status icon (`kdeconnect-indicator`) at every xmonad start. Sunshine no longer starts at login; start it by hand when I want to stream.
 

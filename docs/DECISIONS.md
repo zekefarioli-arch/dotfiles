@@ -6,6 +6,13 @@ was considered, why. Small choices inside a file are explained in a comment
 next to the code instead; this file is for choices that shape the system.
 If a decision is reversed, add a new entry and mark the old one "Replaced".
 
+## 2026-12-25 · Clickable paths: enable tmux hyperlinks first, an Alacritty `hints` rule only if that fails
+Decided: add the `hyperlinks` terminal feature for `xterm*` and `alacritty*` in tmux/.tmux.conf. Claude Code already
+emits OSC 8 links for file paths (issue 13008, closed); tmux 3.6 drops them unless the feature is on. Considered:
+an Alacritty `[[hints.enabled]]` rule with a script calling `xdg-open` (works with any tool, but needs a regex
+and a helper to expand `~` and strip `:line`; kept as the fallback), `FORCE_HYPERLINK=1` in `claude-new`
+(only if auto-detection still fails inside tmux). Update, same day: the plain OSC 8 test showed nothing in Alacritty, so the `hints` rule was added too (the default URL hint is copied into the config because own hints replace the default list). Why: it is one line and uses the real links instead of guessing paths.
+
 ## 2026-11-28 · Showing a monitor change: a frame flash plus the pointer, not a dim or a bar flash
 Decided: after an action that changes the focused monitor, xmonad moves the pointer into the focused window
 (`warpPointer` to the centre of the focused window, always; `XMonad.Actions.UpdatePointer` was tried first and

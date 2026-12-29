@@ -25,6 +25,10 @@ stow --no-folding -t ~ xmonad polybar bin alacritty tmux nvim rofi dunst gtk qt 
 | `claude` | `~/CLAUDE.md`, the instructions Claude Code reads in every session (sessions start with `claude-new`, per folder: `claude-new [folder]`) |
 | `system` | files outside `$HOME`; each one explains in its header how to install it |
 
+Alacritty opens file paths shown on screen: Ctrl+click (Ctrl+Shift+click inside tmux, whose mouse is on) or Ctrl+Shift+O, through `zk-open-path`.
+
+`fotos` opens the phone's camera folder in PCManFM, mounted over Wi-Fi by KDE Connect. The phone's id goes in `~/.config/fotos/device`, which is not in the repo because it is public.
+
 Three scripts set up the rest of a fresh Fedora install: `scripts/fedora-post-install.sh` (codecs, VA-API, snapshots, power profiles), `scripts/install-themes.sh` (GTK, Qt, icons and cursor) and `scripts/setup-printers.sh` (the home printers and the Brother scanner; their addresses are read from `~/.config/printers.env`, which is not in the repo because it is public). The `qtile` package is my old setup; I keep it for reference, but it is not maintained.
 
 `docs/` keeps three living documents: `STATE.md` (what the system has now, what is pending and what is broken), `CHANGELOG.md` (what changed, by date) and `DECISIONS.md` (choices between alternatives and why). Claude Code reads the state file in every session through `~/CLAUDE.md`.

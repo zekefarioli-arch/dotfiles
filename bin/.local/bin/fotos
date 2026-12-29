@@ -1,0 +1,19 @@
+#!/bin/sh
+# fotos: open the phone's camera folder in PCManFM, mounted over Wi-Fi by KDE Connect.
+# The phone's KDE Connect id is read from ~/.config/fotos/device, which is not in the repo
+# because it is public (`busctl --user tree org.kde.kdeconnect` shows the ids).
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/fotos/device"
+fail() { echo "fotos: $1" >&2; notify-send -t 4000 "fotos" "$1"; exit 1; }
+
+[ -s "$CONF" ] || fail "No phone id in $CONF"
+read -r ID < "$CONF"
+SFTP="/modules/kdeconnect/devices/$ID/sftp"
+IF=org.kde.kdeconnect.device.sftp
+
+busctl --user call org.kde.kdeconnect "$SFTP" "$IF" mountAndWait >/dev/null
+DIR=$(busctl --user call org.kde.kdeconnect "$SFTP" "$IF" mountPoint | cut -d'"' -f2)
+CAMERA="$DIR/storage/emulated/0/DCIM/Camera"
+# timeout: a stale sshfs mount can block for a long time when the phone has left the network.
+[ -n "$DIR" ] && timeout 10 test -d "$CAMERA" || fail "Cannot reach the phone's photos (is it on the Wi-Fi?)"
+# Detached (setsid -f), so the terminal is free at once and closing it does not close the window.
+setsid -f pcmanfm "$CAMERA" >/dev/null 2>&1 </dev/null

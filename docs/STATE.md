@@ -7,7 +7,7 @@ item here; the full text of each item (versions, checks, how to undo it) is in
 when the work touches it. Update both in the same commit as the change. History goes in
 CHANGELOG.md, reasons in DECISIONS.md.
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-29_
 
 ## Machine
 - Ryzen 9 desktop, hostname `zeke-ryzen9-desktop`, 32 GB RAM (6000 MT/s), 1 TB NVMe (moved from the ThinkPad on 2026-10-17). KVM works. User `zeke`; LightDM starts xmonad.
@@ -20,9 +20,10 @@ _Last updated: 2026-12-19_
 - xmonad (shortcuts in ~/.xmonad/keys.conf, actions in actions.conf, catalog in xmonad.hs; `keybinds` = Super+F1). Layouts: Tall default, `Dev` (Super+D), Super+F / Super+Ctrl+F switch full screen. Monitor focus (Super+s, pink frame, pointer jump), Super+z finds the pointer, keyboard mouse keys show a pink crosshair. Super+Ctrl+N and the monitor frame are not confirmed on screen yet.
 - Polybar (floating pill bar per monitor), picom (rounded, blur, 0.2 s geometry animation), dropdown terminal (alacritty + tmux `drop`, Super+Ctrl+T), Catppuccin Mocha with pink accent everywhere (Qt: qt6ct + Kvantum, and `kdeglobals` for Kirigami apps), GTK font Inter 10, Papirus-Dark icons.
 - Terminals: Alacritty is the default; WezTerm (nightly `.deb`), kitty and Ghostty are installed to try (not tried on screen). Orca (729 MB, runs agents in git worktrees) is installed to try, not run yet; `scripts/uninstall-orca.sh` removes it.
+- Clickable file paths in Alacritty (Ctrl+click, Ctrl+Shift+click in tmux, Ctrl+Shift+O) through `zk-open-path`; not confirmed on screen yet.
 - Wallpaper: `zk-wallpaper` (Super+u, one image per monitor, saved in ~/.config/zk-wallpaper). New own programs use the `zk-` prefix.
 - Lock is manual (Super+L, i3lock); the monitors turn off after 5 min. ibus popups can pile up (`ibus restart` clears them).
-- Apps: Brave (default), Firefox (Mozilla apt), Chromium (own snapshot, `chromium-update.timer`), Neovim 0.12 (manual tarball, LazyVim, Java setup), ONLYOFFICE (manual `.deb`), Claude Desktop (not signed in yet), Thunar, Atril, Mousepad, micro, CopyQ, KDE Connect, scrcpy.
+- Apps: Brave (default), Firefox (Mozilla apt), Chromium (own snapshot, `chromium-update.timer`), Neovim 0.12 (manual tarball, LazyVim, Java setup), ONLYOFFICE (manual `.deb`), Claude Desktop (not signed in yet), PCManFM (opens folders by default), Thunar, Atril, Mousepad, micro, CopyQ, KDE Connect (`fotos` opens the phone's photos in PCManFM; phone id in ~/.config/fotos/device, not in the repo), scrcpy.
 - Shutdown wait cut to 5 s (`logind.conf.d/zz-inhibit-delay.conf`), not timed yet.
 
 ## Web apps, calendar, printing
